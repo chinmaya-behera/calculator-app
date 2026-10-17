@@ -1,0 +1,73 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Calculator body rounded rect (x:29, y:23, w:50, h:62, r:8) -->
+    <path
+        android:fillColor="#2D3542"
+        android:pathData="M37,23 L71,23 A8,8 0 0,1 79,31 L79,77 A8,8 0 0,1 71,85 L37,85 A8,8 0 0,1 29,77 L29,31 A8,8 0 0,1 37,23 Z" />
+    
+    <!-- Calculator screen background (x:34, y:28, w:40, h:14, r:3) -->
+    <path
+        android:fillColor="#151920"
+        android:pathData="M37,28 L71,28 A3,3 0 0,1 74,31 L74,39 A3,3 0 0,1 71,42 L37,42 A3,3 0 0,1 34,39 L34,31 A3,3 0 0,1 37,28 Z" />
+    
+    <!-- Subtle LCD number indicators in screen -->
+    <path
+        android:fillColor="#52B788"
+        android:pathData="M65,33 L70,33 L70,34 L65,34 Z M69,34 L70,34 L70,37 L69,37 Z M65,37 L70,37 L70,38 L65,38 Z M65,38 L66,38 L66,40 L65,40 Z M65,40 L70,40 L70,41 L65,41 Z" />
+    
+    <!-- Key 1 (x:34, y:46) -->
+    <path
+        android:fillColor="#3A4454"
+        android:pathData="M36,46 L43,46 A2,2 0 0,1 45,48 L45,53 A2,2 0 0,1 43,55 L36,55 A2,2 0 0,1 34,53 L34,48 A2,2 0 0,1 36,46 Z" />
+    <!-- Key 2 (x:49, y:46) -->
+    <path
+        android:fillColor="#3A4454"
+        android:pathData="M51,46 L57,46 A2,2 0 0,1 59,48 L59,53 A2,2 0 0,1 57,55 L51,55 A2,2 0 0,1 49,53 L49,48 A2,2 0 0,1 51,46 Z" />
+    <!-- Key 3 (x:63, y:46) - Operator accent -->
+    <path
+        android:fillColor="#E5A93C"
+        android:pathData="M65,46 L72,46 A2,2 0 0,1 74,48 L74,53 A2,2 0 0,1 72,55 L65,55 A2,2 0 0,1 63,53 L63,48 A2,2 0 0,1 65,46 Z" />
+
+    <!-- Key 4 (x:34, y:58) -->
+    <path
+        android:fillColor="#3A4454"
+        android:pathData="M36,58 L43,58 A2,2 0 0,1 45,60 L45,65 A2,2 0 0,1 43,67 L36,67 A2,2 0 0,1 34,65 L34,60 A2,2 0 0,1 36,58 Z" />
+    <!-- Key 5 (x:49, y:58) -->
+    <path
+        android:fillColor="#3A4454"
+        android:pathData="M51,58 L57,58 A2,2 0 0,1 59,60 L59,65 A2,2 0 0,1 57,67 L51,67 A2,2 0 0,1 49,65 L49,60 A2,2 0 0,1 51,58 Z" />
+    <!-- Key 6 (x:63, y:58) - Operator accent -->
+    <path
+        android:fillColor="#E5A93C"
+        android:pathData="M65,58 L72,58 A2,2 0 0,1 74,60 L74,65 A2,2 0 0,1 72,67 L65,67 A2,2 0 0,1 63,65 L63,60 A2,2 0 0,1 65,58 Z" />
+
+    <!-- Key 7 (x:34, y:70) -->
+    <path
+        android:fillColor="#3A4454"
+        android:pathData="M36,70 L43,70 A2,2 0 0,1 45,72 L45,77 A2,2 0 0,1 43,79 L36,79 A2,2 0 0,1 34,77 L34,72 A2,2 0 0,1 36,70 Z" />
+    <!-- Key 8 (x:49, y:70) -->
+    <path
+        android:fillColor="#3A4454"
+        android:pathData="M51,70 L57,70 A2,2 0 0,1 59,72 L59,77 A2,2 0 0,1 57,79 L51,79 A2,2 0 0,1 49,77 L49,72 A2,2 0 0,1 51,70 Z" />
+    <!-- Key 9 (x:63, y:70) - Equals Accent -->
+    <path
+        android:fillColor="#52B788"
+        android:pathData="M65,70 L72,70 A2,2 0 0,1 74,72 L74,77 A2,2 0 0,1 72,79 L65,79 A2,2 0 0,1 63,77 L63,72 A2,2 0 0,1 65,70 Z" />
+
+    <!-- Math symbol accents on keys -->
+    <!-- Plus on key 3 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M68,48.5 L69,48.5 L69,50 L70.5,50 L70.5,51 L69,51 L69,52.5 L68,52.5 L68,51 L66.5,51 L66.5,50 L68,50 Z" />
+    <!-- Minus on key 6 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M66.5,62 L70.5,62 L70.5,63 L66.5,63 Z" />
+    <!-- Equals on key 9 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M66.5,73 L70.5,73 L70.5,74 L66.5,74 Z M66.5,75.5 L70.5,75.5 L70.5,76.5 L66.5,76.5 Z" />
+</vector>

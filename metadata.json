@@ -1,0 +1,6 @@
+{
+  "name": "OmniCalc",
+  "description": "All-in-one calculator with subtle tones, scientific functions, live currency conversion, unit converters, finance, dates, and programmer modes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
