@@ -1,70 +1,109 @@
 # OmniCalc - The Everything Calculator
 
-OmniCalc is an all-in-one Android calculator designed with subtle, modern tones and a comprehensive calculation engine:
-- **Standard & Advanced Scientific**: Full trigonometric, inverse, hyperbolic, logarithmic, powers/roots, factorials, permutations/combinations, golden ratio $\phi$, $\pi$, $e$, memory registers (`MC`, `MR`, `M+`), and angle units (`DEG`/`RAD`).
-- **Live Currency Converter**: 38 world currencies with offline base rates + automatic live background rate sync, multi-currency quick comparison, and currency search.
-- **Unit Converter**: 11 categories (Length, Mass/Weight, Temperature, Area, Volume, Speed, Time, Digital Storage, Pressure, Energy, Power).
-- **Financial Calculators**: Loan & EMI / Mortgage with visual principal vs. interest breakdown, Tip & Bill Splitter with per-person calculations and round-up, Discount & Sales Tax, and Compound Interest / Investment Growth.
-- **Date & Age Calculators**: Exact age in years/months/days, countdown to next birthday, date intervals, and date addition/subtraction.
-- **Health Calculators**: Body Mass Index (BMI) with WHO visual category gauge and ideal weight range, plus Basal Metabolic Rate (BMR) with daily calorie requirements.
-- **Programmer Calculator**: Simultaneous real-time display of `HEX`, `DEC`, `OCT`, and `BIN`, word sizes (`QWORD`, `DWORD`, `WORD`, `BYTE`), and bitwise operators (`AND`, `OR`, `XOR`, `NOT`, `LSH`, `RSH`).
+An all-in-one Android calculator engineered with clean, subtle tones, modern typography, and a comprehensive mathematical and utility calculation engine built with **Kotlin** and **Jetpack Compose**.
 
 ---
 
-## 📲 Download the APK
+## ✨ Features
 
-The pre-built, ready-to-install Android APK is available directly in this repository:
+- **Advanced Scientific Calculator**
+  - High-precision mathematical parser supporting operator precedence, unary negatives, smart parentheses matching, and percentage evaluation.
+  - Complete trigonometric suite: `sin`, `cos`, `tan`, `sin⁻¹`, `cos⁻¹`, `tan⁻¹`, `sinh`, `cosh`, `tanh`.
+  - Logarithmic & exponential functions: `ln`, `log₁₀`, `log₂`, `10ˣ`, `eˣ`, `2ˣ`.
+  - Powers, roots, factorials, permutations & combinations, constants ($\pi$, $e$, $\phi$).
+  - One-tap switch between **Degrees (DEG)** and **Radians (RAD)**.
+  - Full memory registers: `MC`, `MR`, `M+`, and active memory indicator.
+  - Calculation history drawer with copy-to-clipboard and expression reuse.
 
-- **File name:** `OmniCalc.apk` (located at the root of the repository)
-- **Direct path:** `./OmniCalc.apk` (and `app/build/outputs/apk/debug/app-debug.apk`)
+- **Real-Time Currency Converter**
+  - 38 major world currencies (USD, EUR, GBP, JPY, CAD, AUD, INR, CHF, CNY, etc.).
+  - Instant offline conversion backed by embedded reference rates + background live exchange rate synchronization.
+  - Interactive currency picker with instant search by country or ISO code.
+  - Quick multi-currency overview displaying live conversions across 5 top world currencies simultaneously.
 
-### How to download from AI Studio:
-1. In the file explorer sidebar on the left, locate **`OmniCalc.apk`**.
-2. Right-click on **`OmniCalc.apk`** and choose **Download**.
-3. Alternatively, you can use the AI Studio top navigation menu **Settings / Export** → **Generate APK / AAB** or **Download ZIP**.
+- **Unit Converter (11 Categories)**
+  - Length, Mass/Weight, Temperature, Area, Volume, Speed, Time, Digital Storage, Pressure, Energy, and Power.
+  - Dual-unit conversion card layout with quick swap and formula breakdown.
+
+- **Financial Calculators**
+  - **Loan & EMI / Mortgage**: Monthly payment, total interest, total cost, and a visual principal vs. interest breakdown.
+  - **Tip & Bill Split**: Custom/preset tip chips, party split (1–50 guests), round-up toggle, and per-person summary.
+  - **Discount & Sales Tax**: Calculate savings, taxes, and final discounted prices.
+  - **Compound Interest & Investment**: Projects future value, interest gains, and periodic deposits.
+
+- **Date & Age Calculators**
+  - **Age Calculator**: Exact age in years, months, days, total days lived, and countdown to next birthday.
+  - **Date Difference**: Interval between any two dates in days, weeks, and months.
+  - **Date Arithmetic**: Target date estimation by adding or subtracting custom days.
+
+- **Health Calculators**
+  - **BMI (Body Mass Index)**: Metric and Imperial systems, WHO category indicators, visual spectrum gauge, and ideal weight range for height.
+  - **BMR & Daily Calories**: Mifflin-St Jeor metabolic rate and daily caloric expenditure tailored to activity level.
+
+- **Programmer Calculator**
+  - Simultaneous real-time conversion across **HEX**, **DEC**, **OCT**, and **BIN**.
+  - Word size configuration: `QWORD` (64-bit), `DWORD` (32-bit), `WORD` (16-bit), and `BYTE` (8-bit).
+  - Bitwise operations: `AND`, `OR`, `XOR`, `NOT`, `LSH` (<<), `RSH` (>>).
 
 ---
 
-## 🚀 How to Run on Any System
+## 📱 Getting the App
 
-### 1. Android Phones & Tablets
-1. Download **`OmniCalc.apk`** onto your Android device (via USB, email, Google Drive, or browser download).
-2. Tap on the `.apk` file to install.
-3. If prompted, grant permission to *"Install apps from unknown sources"* for your file manager or browser.
-4. Launch **OmniCalc** from your app drawer!
+### Download APK
+The pre-compiled APK is available directly in this repository:
+- **File:** `OmniCalc.apk` (located in the project root directory)
 
-### 2. Via ADB (Android Debug Bridge)
-If your device or emulator is connected to your computer via USB:
+### Installation
+1. Transfer `OmniCalc.apk` to your Android device (phone or tablet).
+2. Tap the file to install (allow *"Install unknown apps"* if prompted).
+3. Open **OmniCalc** from your app drawer.
+
+---
+
+## 💻 Running on Emulators and Other Systems
+
+### Android Debug Bridge (ADB)
 ```bash
 adb install OmniCalc.apk
 ```
 
-### 3. Windows (PC)
-You can run `OmniCalc.apk` on Windows using any of the following:
-- **Windows Subsystem for Android (WSA):** Run `adb install OmniCalc.apk` to install it natively into your Windows Start menu.
-- **Android Studio Emulator:** Open Android Studio Device Manager, start any virtual device, and drag-and-drop `OmniCalc.apk` directly onto the emulator screen.
-- **Third-Party Android Emulators:** BlueStacks, LDPlayer, or NoxPlayer — drag and drop `OmniCalc.apk` into the emulator window.
+### Windows (PC)
+- **Windows Subsystem for Android (WSA):** Run `adb install OmniCalc.apk` to install natively.
+- **Android Emulator / BlueStacks / LDPlayer:** Drag and drop `OmniCalc.apk` into the emulator window.
 
-### 4. macOS (Mac)
-- **Android Studio Emulator:** Launch an emulator (ARM64 or x86_64) from Android Studio, then drag-and-drop `OmniCalc.apk` onto the running emulator screen.
-- **Apple Silicon (M1/M2/M3/M4):** Test and run on Android Virtual Devices with high performance hardware acceleration.
+### macOS (Mac)
+- Drag and drop `OmniCalc.apk` into any virtual device in the **Android Studio Device Manager**.
 
-### 5. Linux
-- **Waydroid / Anbox:** Install natively on Linux distributions using Waydroid:
+### Linux
+- **Waydroid:**
   ```bash
   waydroid app install OmniCalc.apk
   ```
-- **Android Studio for Linux:** Drag and drop `OmniCalc.apk` onto an active Android emulator.
+- Or run using an Android Studio emulator instance.
+
+---
+
+## 🏗️ Tech Stack & Architecture
+
+- **Language:** Kotlin
+- **UI Framework:** Jetpack Compose (Material Design 3)
+- **Architecture:** MVVM (Model-View-ViewModel) with Kotlin Coroutines & StateFlow
+- **Networking:** OkHttp (Live Currency Exchange Rate Sync)
+- **Theming:** Custom subtle slate, titanium, and champagne gold dark/light color system
+- **Haptics:** Tactile touch feedback via Compose `LocalHapticFeedback`
+- **Testing:** Local JVM unit tests & Robolectric test suite
 
 ---
 
 ## 🛠️ Building from Source
 
-To compile a fresh APK from source:
+To build the APK from source using Gradle:
+
 ```bash
 gradle assembleDebug
 ```
-The output APK will be placed at:
+
+The compiled APK will be generated at:
 ```
 app/build/outputs/apk/debug/app-debug.apk
 ```
