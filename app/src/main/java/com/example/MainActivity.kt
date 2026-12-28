@@ -154,6 +154,7 @@ fun OmniCalcApp(
                     CalculatorAppMode.CALCULATOR -> ScientificScreen(viewModel = calcViewModel)
                     CalculatorAppMode.CURRENCY -> CurrencyScreen(viewModel = currencyViewModel)
                     CalculatorAppMode.UNIT -> UnitConverterScreen()
+                    CalculatorAppMode.MONEY -> MoneyHomeScreen()
                     CalculatorAppMode.FINANCE -> FinanceScreen()
                     CalculatorAppMode.DATE -> DateScreen()
                     CalculatorAppMode.HEALTH -> HealthScreen()
