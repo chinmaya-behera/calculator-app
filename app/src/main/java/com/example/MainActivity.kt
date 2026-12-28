@@ -55,15 +55,18 @@ fun OmniCalcApp(
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit
 ) {
-    var currentMode by remember { mutableStateOf(CalculatorAppMode.CALCULATOR) }
+    var currentMode by remember { mutableStateOf(CalculatorAppMode.EVERYDAY) }
+    var everydayTool by remember { mutableStateOf<EverydayTool?>(null) }
 
     val calcViewModel: CalculatorViewModel = viewModel()
     val currencyViewModel: CurrencyViewModel = viewModel()
 
-    // Handle back button on secondary screens
-    if (currentMode != CalculatorAppMode.CALCULATOR) {
-        BackHandler {
-            currentMode = CalculatorAppMode.CALCULATOR
+    BackHandler(enabled = currentMode != CalculatorAppMode.EVERYDAY || everydayTool != null) {
+        if (currentMode == CalculatorAppMode.EVERYDAY && everydayTool != null) {
+            everydayTool = null
+        } else {
+            currentMode = CalculatorAppMode.EVERYDAY
+            everydayTool = null
         }
     }
 
@@ -122,7 +125,7 @@ fun OmniCalcApp(
                 // Modes Carousel Selector
                 ModeSelector(
                     currentMode = currentMode,
-                    onModeSelected = { currentMode = it }
+                    onModeSelected = { currentMode = it; everydayTool = null }
                 )
             }
         },
@@ -141,6 +144,13 @@ fun OmniCalcApp(
                 label = "screenTransition"
             ) { mode ->
                 when (mode) {
+                    CalculatorAppMode.EVERYDAY -> when (everydayTool) {
+                        null -> EverydayHomeScreen(onToolSelected = { everydayTool = it })
+                        EverydayTool.STANDARD, EverydayTool.SCIENTIFIC -> ScientificScreen(viewModel = calcViewModel)
+                        EverydayTool.PERCENTAGE, EverydayTool.SHOPPING, EverydayTool.COOKING -> EverydayUtilityScreen(initialTool = everydayTool!!)
+                        EverydayTool.SPLIT_BILL -> FinanceScreen(initialTab = FinanceTab.TIP)
+                        EverydayTool.DATE_TIME -> DateScreen()
+                    }
                     CalculatorAppMode.CALCULATOR -> ScientificScreen(viewModel = calcViewModel)
                     CalculatorAppMode.CURRENCY -> CurrencyScreen(viewModel = currencyViewModel)
                     CalculatorAppMode.UNIT -> UnitConverterScreen()
