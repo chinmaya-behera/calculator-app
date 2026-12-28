@@ -29,9 +29,12 @@ enum class CalculatorAppMode(
     val icon: ImageVector,
     val shortTag: String
 ) {
+    EVERYDAY("Everyday", Icons.Default.Dashboard, "everyday"),
     CALCULATOR("Calculator", Icons.Default.Calculate, "calc"),
     CURRENCY("Currency", Icons.Default.CurrencyExchange, "currency"),
     UNIT("Units", Icons.Default.Straighten, "unit"),
+    CONVERT("Convert", Icons.Default.SwapHoriz, "convert"),
+    MONEY("Money", Icons.Default.AccountBalanceWallet, "money"),
     FINANCE("Finance", Icons.Default.AccountBalance, "finance"),
     DATE("Date & Age", Icons.Default.CalendarMonth, "date"),
     HEALTH("Health", Icons.Default.FitnessCenter, "health"),
