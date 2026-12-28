@@ -29,6 +29,7 @@ enum class CalculatorAppMode(
     val icon: ImageVector,
     val shortTag: String
 ) {
+    EVERYDAY("Everyday", Icons.Default.Dashboard, "everyday"),
     CALCULATOR("Calculator", Icons.Default.Calculate, "calc"),
     CURRENCY("Currency", Icons.Default.CurrencyExchange, "currency"),
     UNIT("Units", Icons.Default.Straighten, "unit"),
