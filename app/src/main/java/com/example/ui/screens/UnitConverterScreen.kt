@@ -33,9 +33,10 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UnitConverterScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    initialCategory: UnitCategory = UnitCategory.LENGTH
 ) {
-    var selectedCategory by remember { mutableStateOf(UnitCategory.LENGTH) }
+    var selectedCategory by remember { mutableStateOf(initialCategory) }
     val unitsForCategory = remember(selectedCategory) { UnitRegistry.categories[selectedCategory] ?: emptyList() }
 
     var fromUnit by remember(selectedCategory) { mutableStateOf(unitsForCategory.firstOrNull() ?: UnitDefinition("m", "Meter", "m")) }
