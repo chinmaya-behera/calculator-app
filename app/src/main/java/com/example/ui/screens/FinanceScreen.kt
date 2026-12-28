@@ -36,9 +36,10 @@ enum class FinanceTab(val title: String) {
 
 @Composable
 fun FinanceScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    initialTab: FinanceTab = FinanceTab.LOAN
 ) {
-    var activeTab by remember { mutableStateOf(FinanceTab.LOAN) }
+    var activeTab by remember(initialTab) { mutableStateOf(initialTab) }
     val scrollState = rememberScrollState()
 
     val symbols = DecimalFormatSymbols(Locale.US).apply { groupingSeparator = ',' }
