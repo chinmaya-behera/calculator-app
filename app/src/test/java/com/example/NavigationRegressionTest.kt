@@ -1,0 +1,47 @@
+package com.example
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.example.ui.screens.ConvertHomeScreen
+import com.example.ui.screens.MoneyHomeScreen
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class NavigationRegressionTest {
+    @get:Rule val compose = createComposeRule()
+
+    @Test fun conversionCardsInvokeTheirOwnDestination() {
+        var destination = ""
+        compose.setContent {
+            MaterialTheme {
+                ConvertHomeScreen(
+                    onBasic = { destination = "basic" },
+                    onScientific = { destination = "scientific" },
+                    onCurrency = { destination = "currency" },
+                    onRegional = { destination = "regional" },
+                    onDigital = { destination = "digital" },
+                    onNumberFormat = { destination = "format" }
+                )
+            }
+        }
+        compose.onNodeWithText("Basic Units").performClick()
+        compose.runOnIdle { assertEquals("basic", destination) }
+        compose.onNodeWithText("Scientific Units").performClick()
+        compose.runOnIdle { assertEquals("scientific", destination) }
+    }
+
+    @Test fun consolidatedMoneyScreenOpensLoanCalculator() {
+        compose.setContent { MaterialTheme { MoneyHomeScreen() } }
+        compose.onNodeWithText("Loans & EMI").performClick()
+        compose.onNodeWithText("Monthly EMI").assertIsDisplayed()
+    }
+}

@@ -59,7 +59,7 @@ fun BusinessHomeScreen() {
         Text("Practical calculators for business owners, sellers and freelancers",
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            BusinessTool.values().chunked(2).forEach { tools ->
+            BusinessTool.values().toList().chunked(2).forEach { tools ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     tools.forEach { tool ->
                         FilterChip(selected = selected == tool, onClick = { selected = tool },

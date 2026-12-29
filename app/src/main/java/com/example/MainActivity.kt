@@ -27,6 +27,9 @@ import com.example.ui.screens.*
 import com.example.ui.theme.OmniCalcTheme
 import com.example.viewmodel.CalculatorViewModel
 import com.example.viewmodel.CurrencyViewModel
+import com.example.model.UnitCategory
+
+private enum class ConvertDestination { BASIC, SCIENTIFIC, CURRENCY, REGIONAL, DIGITAL, NUMBER_FORMAT }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,12 +60,15 @@ fun OmniCalcApp(
 ) {
     var currentMode by remember { mutableStateOf(CalculatorAppMode.EVERYDAY) }
     var everydayTool by remember { mutableStateOf<EverydayTool?>(null) }
+    var convertDestination by remember { mutableStateOf<ConvertDestination?>(null) }
 
     val calcViewModel: CalculatorViewModel = viewModel()
     val currencyViewModel: CurrencyViewModel = viewModel()
 
     BackHandler(enabled = currentMode != CalculatorAppMode.EVERYDAY || everydayTool != null) {
-        if (currentMode == CalculatorAppMode.EVERYDAY && everydayTool != null) {
+        if (currentMode == CalculatorAppMode.CONVERT && convertDestination != null) {
+            convertDestination = null
+        } else if (currentMode == CalculatorAppMode.EVERYDAY && everydayTool != null) {
             everydayTool = null
         } else {
             currentMode = CalculatorAppMode.EVERYDAY
@@ -125,7 +131,7 @@ fun OmniCalcApp(
                 // Modes Carousel Selector
                 ModeSelector(
                     currentMode = currentMode,
-                    onModeSelected = { currentMode = it; everydayTool = null }
+                    onModeSelected = { currentMode = it; everydayTool = null; convertDestination = null }
                 )
             }
         },
@@ -154,6 +160,22 @@ fun OmniCalcApp(
                     CalculatorAppMode.CALCULATOR -> ScientificScreen(viewModel = calcViewModel)
                     CalculatorAppMode.CURRENCY -> CurrencyScreen(viewModel = currencyViewModel)
                     CalculatorAppMode.UNIT -> UnitConverterScreen()
+                    CalculatorAppMode.CONVERT -> when (convertDestination) {
+                        null -> ConvertHomeScreen(
+                            onBasic = { convertDestination = ConvertDestination.BASIC },
+                            onScientific = { convertDestination = ConvertDestination.SCIENTIFIC },
+                            onCurrency = { convertDestination = ConvertDestination.CURRENCY },
+                            onRegional = { convertDestination = ConvertDestination.REGIONAL },
+                            onDigital = { convertDestination = ConvertDestination.DIGITAL },
+                            onNumberFormat = { convertDestination = ConvertDestination.NUMBER_FORMAT }
+                        )
+                        ConvertDestination.BASIC -> UnitConverterScreen()
+                        ConvertDestination.SCIENTIFIC -> UnitConverterScreen(initialCategory = UnitCategory.PRESSURE)
+                        ConvertDestination.CURRENCY -> CurrencyScreen(viewModel = currencyViewModel)
+                        ConvertDestination.REGIONAL -> RegionalUnitsScreen()
+                        ConvertDestination.DIGITAL -> UnitConverterScreen(initialCategory = UnitCategory.DIGITAL)
+                        ConvertDestination.NUMBER_FORMAT -> NumberFormattingScreen()
+                    }
                     CalculatorAppMode.MONEY -> MoneyHomeScreen()
                     CalculatorAppMode.BUSINESS -> BusinessHomeScreen()
                     CalculatorAppMode.FINANCE -> FinanceScreen()

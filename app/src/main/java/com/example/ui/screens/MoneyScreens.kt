@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.clickable
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,6 +30,7 @@ private enum class MoneyTool(val title: String, val description: String) {
 @Composable
 fun MoneyHomeScreen(modifier: Modifier = Modifier) {
     var selected by remember { mutableStateOf<MoneyTool?>(null) }
+    BackHandler(enabled = selected != null) { selected = null }
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
         if (selected == null) {
             Text("Money", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -123,7 +125,7 @@ private fun InvestmentMoneyTool() {
     val p=monthly.toDoubleOrNull()?:0.0; val n=((years.toDoubleOrNull()?:0.0)*12).toInt(); val r=(rate.toDoubleOrNull()?:0.0)/1200
     val fv=if(n>0) if(r==0.0)p*n else p*((1+r).pow(n)-1)/r*(1+r) else 0.0
     val infl=(inflation.toDoubleOrNull()?:0.0)/100
-    val real=if(years.toDoubleOrNull()?:0.0 > 0) fv/(1+infl).pow(years.toDoubleOrNull()?:0.0) else fv
+    val real=if((years.toDoubleOrNull() ?: 0.0) > 0) fv/(1+infl).pow(years.toDoubleOrNull()?:0.0) else fv
     MoneyInput("Monthly SIP (₹)",monthly){monthly=it.filter{c->c.isDigit()||c=='.'}}
     MoneyInput("Expected annual return (%)",rate){rate=it.filter{c->c.isDigit()||c=='.'}}
     MoneyInput("Years",years){years=it.filter(Char::isDigit)}
