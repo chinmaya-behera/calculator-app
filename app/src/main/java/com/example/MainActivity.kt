@@ -179,6 +179,7 @@ fun OmniCalcApp(
                     CalculatorAppMode.MONEY -> MoneyHomeScreen()
                     CalculatorAppMode.BUSINESS -> BusinessHomeScreen()
                     CalculatorAppMode.STUDY -> StudyScienceScreen()
+                    CalculatorAppMode.LIFESTYLE -> LifestyleCreativeScreen()
                     CalculatorAppMode.FINANCE -> FinanceScreen()
                     CalculatorAppMode.DATE -> DateScreen()
                     CalculatorAppMode.HEALTH -> HealthScreen()

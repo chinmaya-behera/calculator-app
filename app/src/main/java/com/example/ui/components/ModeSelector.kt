@@ -37,6 +37,7 @@ enum class CalculatorAppMode(
     MONEY("Money", Icons.Default.AccountBalanceWallet, "money"),
     BUSINESS("Business", Icons.Default.BusinessCenter, "business"),
     STUDY("Study & Science", Icons.Default.School, "study"),
+    LIFESTYLE("Lifestyle & Creative", Icons.Default.FitnessCenter, "lifestyle"),
     FINANCE("Finance", Icons.Default.AccountBalance, "finance"),
     DATE("Date & Age", Icons.Default.CalendarMonth, "date"),
     HEALTH("Health", Icons.Default.FitnessCenter, "health"),
