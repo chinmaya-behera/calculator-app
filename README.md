@@ -50,11 +50,12 @@ An all-in-one Android calculator engineered with clean, subtle tones, modern typ
 ## 📱 Getting the App
 
 ### Download APK
-The pre-compiled APK is available directly in this repository:
-- **File:** `OmniCalc.apk` (located in the project root directory)
+The root `OmniCalc.apk` is a **legacy October build** and does not contain the latest source changes. Do not use it to verify current features.
+
+For a fresh build, open the repository's **Actions → Android baseline**, select a successful run for the desired commit, and download its `OmniCalc-debug-<commit>` artifact. Extract `app-debug.apk`. The workflow compiles Kotlin, runs unit/Robolectric tests, and builds the APK before uploading it. These are debug builds, not Play Store releases.
 
 ### Installation
-1. Transfer `OmniCalc.apk` to your Android device (phone or tablet).
+1. Transfer the freshly built `app-debug.apk` to your Android device (phone or tablet).
 2. Tap the file to install (allow *"Install unknown apps"* if prompted).
 3. Open **OmniCalc** from your app drawer.
 
@@ -100,10 +101,20 @@ adb install OmniCalc.apk
 To build the APK from source using Gradle:
 
 ```bash
-gradle assembleDebug
+./gradlew :app:compileDebugKotlin :app:testDebugUnitTest :app:assembleDebug
 ```
 
 The compiled APK will be generated at:
 ```
 app/build/outputs/apk/debug/app-debug.apk
 ```
+
+On Windows use `gradlew.bat` instead of `./gradlew`. Install JDK 17 and Android SDK platform 36.1/build tools 36.0.0, then set `ANDROID_HOME` or a local `sdk.dir` in `local.properties`. The complete Gradle 9.3.1 wrapper is tracked and its distribution checksum is pinned.
+
+The AI Studio signing configuration expects an ignored `debug.keystore` at the repository root. For local debug builds generate it once:
+
+```text
+keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+```
+
+CI generates its own debug key. Existing installations signed with a different debug key must be uninstalled before installing its APK. Release signing still requires the existing private upload-key environment variables.

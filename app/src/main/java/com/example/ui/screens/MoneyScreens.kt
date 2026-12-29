@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.clickable
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,6 +30,7 @@ private enum class MoneyTool(val title: String, val description: String) {
 @Composable
 fun MoneyHomeScreen(modifier: Modifier = Modifier) {
     var selected by remember { mutableStateOf<MoneyTool?>(null) }
+    BackHandler(enabled = selected != null) { selected = null }
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
         if (selected == null) {
             Text("Money", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
