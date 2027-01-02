@@ -88,11 +88,12 @@ private fun MoneyInput(label: String, value: String, onValue: (String) -> Unit) 
 }
 
 @Composable
-private fun MoneyResult(label: String, value: Double, note: String = "") {
+private fun MoneyResult(label: String, value: Double, note: String = "", percentage: Boolean = false) {
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(label, color = MaterialTheme.colorScheme.onPrimaryContainer)
-            Text("₹" + "%,.2f".format(java.util.Locale("en", "IN"), value), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            val formatted = "%,.2f".format(java.util.Locale("en", "IN"), value)
+            Text(if (percentage) "$formatted%" else "₹$formatted", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             if (note.isNotBlank()) Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
         }
     }
@@ -167,7 +168,14 @@ private fun PropertyMoneyTool() {
     MoneyInput("Area (sq ft)",area){area=it.filter{c->c.isDigit()||c=='.'}}
     MoneyInput("Monthly rent (₹)",rent){rent=it.filter{c->c.isDigit()||c=='.'}}
     MoneyInput("Down payment (%)",down){down=it.filter{c->c.isDigit()||c=='.'}}
-    MoneyResult("Annual rental yield",if(p>0)r*12/p*100 else 0.0,"% yield · Price per sq ft ₹%,.2f · Down payment ₹%,.2f".format(java.util.Locale("en","IN"),if(a>0)p/a else 0.0,p*dp))
+    MoneyResult(
+        label = "Annual rental yield",
+        value = if (p > 0) r * 12 / p * 100 else 0.0,
+        note = "Price per sq ft ₹%,.2f · Down payment ₹%,.2f".format(
+            java.util.Locale("en", "IN"), if (a > 0) p / a else 0.0, p * dp
+        ),
+        percentage = true
+    )
 }
 
 @Composable
