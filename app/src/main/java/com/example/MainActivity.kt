@@ -154,7 +154,10 @@ fun OmniCalcApp(
                         null -> EverydayHomeScreen(onToolSelected = { everydayTool = it })
                         EverydayTool.STANDARD, EverydayTool.SCIENTIFIC -> ScientificScreen(viewModel = calcViewModel)
                         EverydayTool.PERCENTAGE, EverydayTool.SHOPPING, EverydayTool.COOKING -> EverydayUtilityScreen(initialTool = everydayTool!!)
-                        EverydayTool.SPLIT_BILL -> FinanceScreen(initialTab = FinanceTab.TIP)
+                        EverydayTool.SPLIT_BILL -> FinanceScreen(
+                            initialTab = FinanceTab.TIP,
+                            availableTabs = listOf(FinanceTab.TIP, FinanceTab.DISCOUNT)
+                        )
                         EverydayTool.DATE_TIME -> DateScreen()
                     }
                     CalculatorAppMode.CALCULATOR -> ScientificScreen(viewModel = calcViewModel)

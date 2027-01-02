@@ -37,7 +37,8 @@ enum class FinanceTab(val title: String) {
 @Composable
 fun FinanceScreen(
     modifier: Modifier = Modifier,
-    initialTab: FinanceTab = FinanceTab.LOAN
+    initialTab: FinanceTab = FinanceTab.LOAN,
+    availableTabs: List<FinanceTab> = FinanceTab.values().toList()
 ) {
     var activeTab by remember(initialTab) { mutableStateOf(initialTab) }
     val scrollState = rememberScrollState()
@@ -62,7 +63,7 @@ fun FinanceScreen(
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                FinanceTab.values().forEach { tab ->
+                availableTabs.forEach { tab ->
                     val isSelected = tab == activeTab
                     Surface(
                         modifier = Modifier
