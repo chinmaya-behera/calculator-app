@@ -42,11 +42,18 @@ fun summarizeStatistics(data: List<Double>): StatisticsSummary {
 
 fun parseStatisticsData(text: String, frequencies: Boolean): List<Double> {
     val result = mutableListOf<Double>()
+    val clean = text.removePrefix("\uFEFF").trim()
+    val lines = clean.lines().filter { it.isNotBlank() }.toMutableList()
+    if (lines.isNotEmpty()) {
+        val header = lines.first().trim().lowercase().replace(" ", "")
+        if ((frequencies && header in setOf("value,frequency", "value;frequency", "value\tfrequency")) ||
+            (!frequencies && header in setOf("value", "values", "data"))) lines.removeAt(0)
+    }
     fun value(s: String) = s.trim().toDoubleOrNull()?.takeIf { it.isFinite() }
         ?: error("Invalid number: " + s.take(24))
     if (frequencies) {
-        text.lineSequence().filter { it.isNotBlank() }.forEach { line ->
-            val parts = line.trim().split(Regex("[,\\s]+"))
+        lines.forEach { line ->
+            val parts = line.trim().split(Regex("[,;\\s]+"))
             require(parts.size == 2) { "Use one value, frequency pair per line" }
             val v = value(parts[0])
             val f = parts[1].toIntOrNull()?.takeIf { it > 0 } ?: error("Frequencies must be positive integers")
@@ -54,13 +61,30 @@ fun parseStatisticsData(text: String, frequencies: Boolean): List<Double> {
             repeat(f) { result.add(v) }
         }
     } else {
-        text.trim().split(Regex("[,;\\s]+")).filter { it.isNotBlank() }.forEach {
+        lines.joinToString("\n").split(Regex("[,;\\s]+")).filter { it.isNotBlank() }.forEach {
             require(result.size < 10000) { "Use at most 10,000 observations" }
             result.add(value(it))
         }
     }
     require(result.isNotEmpty()) { "Enter at least one observation" }
+    require((result.maxOrNull()!! - result.minOrNull()!!).isFinite()) { "Data range is too large" }
     return result
+}
+
+data class HistogramBin(val lower: Double, val upper: Double, val count: Int)
+
+fun histogramBins(values: List<Double>): List<HistogramBin> {
+    require(values.isNotEmpty() && values.all(Double::isFinite))
+    val low = values.minOrNull()!!
+    val high = values.maxOrNull()!!
+    if (low == high) return listOf(HistogramBin(low, high, values.size))
+    val range = high - low
+    require(range.isFinite()) { "Data range is too large" }
+    val n = ceil(sqrt(values.size.toDouble())).toInt().coerceIn(1, 30)
+    val counts = IntArray(n)
+    values.forEach { counts[(((it - low) / range) * n).toInt().coerceIn(0, n - 1)]++ }
+    return List(n) { i -> HistogramBin(low + range * (i.toDouble() / n),
+        if (i == n - 1) high else low + range * ((i + 1.0) / n), counts[i]) }
 }
 
 data class Regression(val slope: Double, val intercept: Double, val correlation: Double?)
