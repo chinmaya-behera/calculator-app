@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import android.os.SystemClock
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,7 +18,7 @@ import kotlin.math.*
 private val dateTools = linkedMapOf(
     "Dates" to listOf("Age", "Date difference", "Add / subtract", "Day finder", "Working days"),
     "Times" to listOf("Time difference", "Time arithmetic", "Work & pay", "Time zones"),
-    "Extras" to listOf("Time converter", "Countdown", "Leap year", "Stopwatch", "Timer")
+    "Extras" to listOf("Time converter", "Countdown", "Leap year")
 )
 
 @Composable
@@ -49,8 +48,6 @@ fun DateScreen(modifier: Modifier = Modifier) {
                     "Time converter" -> TimeConverterTool()
                     "Countdown" -> CountdownTool()
                     "Leap year" -> LeapYearTool()
-                    "Stopwatch" -> StopwatchTool()
-                    "Timer" -> TimerTool()
                 }
             }
         }
@@ -291,57 +288,4 @@ private fun CountdownTool() {
         (if (target <= now) "Deadline reached" else (seconds / 86400).toString() + " days " +
             formatDuration(seconds % 86400)) to "Updates while this screen is open."
     }
-}
-
-@Composable
-private fun StopwatchTool() = ClockTool(timer = false)
-
-@Composable
-private fun TimerTool() = ClockTool(timer = true)
-
-@Composable
-private fun ClockTool(timer: Boolean) {
-    var duration by rememberSaveable { mutableStateOf("00:05:00") }
-    var running by rememberSaveable { mutableStateOf(false) }
-    var elapsed by rememberSaveable { mutableLongStateOf(0L) }
-    var anchor by rememberSaveable { mutableLongStateOf(0L) }
-    val laps = remember { mutableStateListOf<String>() }
-    val durationResult = runCatching { parseDuration(duration) * 1000 }
-    val limit = if (timer) durationResult.getOrNull() ?: 0L else Long.MAX_VALUE
-    LaunchedEffect(running, anchor) {
-        while (running) {
-            elapsed = (SystemClock.elapsedRealtime() - anchor).coerceAtLeast(0).coerceAtMost(limit)
-            if (timer && elapsed >= limit) { running = false; break }
-            delay(50)
-        }
-    }
-    if (timer) {
-        OutlinedTextField(duration, { duration = it.take(12); elapsed = 0; laps.clear() },
-            label = { Text("Duration (hours:mm:ss)") }, enabled = !running,
-            singleLine = true, modifier = Modifier.fillMaxWidth())
-        if (durationResult.isFailure) Text("Enter a valid duration.", color = MaterialTheme.colorScheme.error)
-    }
-    val shown = if (timer) (limit - elapsed).coerceAtLeast(0) else elapsed
-    val seconds = if (timer) (shown + 999) / 1000 else shown / 1000
-    StudyResult(if (timer) "Time remaining" else "Elapsed time",
-        formatDuration(seconds) + if (timer) "" else "." + ((shown % 1000) / 10).toString().padStart(2, '0'),
-        if (timer && limit > 0 && elapsed >= limit) "Timer finished" else if (running) "Running" else "Paused")
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(enabled = running || !timer || limit > 0, onClick = {
-            if (running) {
-                elapsed = (SystemClock.elapsedRealtime() - anchor).coerceAtLeast(0).coerceAtMost(limit)
-                running = false
-            } else {
-                if (timer && elapsed >= limit) elapsed = 0
-                anchor = SystemClock.elapsedRealtime() - elapsed
-                running = true
-            }
-        }) { Text(if (running) "Pause" else if (elapsed > 0) "Resume" else "Start") }
-        OutlinedButton(onClick = { running = false; elapsed = 0; laps.clear() }) { Text("Reset") }
-        if (!timer) OutlinedButton(enabled = running, onClick = {
-            if (laps.size < 50) laps.add(formatDuration(elapsed / 1000) + "." + ((elapsed % 1000) / 10).toString().padStart(2, '0'))
-        }) { Text("Lap") }
-    }
-    laps.forEachIndexed { index, lap -> Text("Lap " + (index + 1) + " · " + lap) }
-    Text("Runs while this tool is open. No background alarm is scheduled.", style = MaterialTheme.typography.bodySmall)
 }
