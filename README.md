@@ -46,7 +46,7 @@ An all-in-one Android calculator engineered with clean, subtle tones, modern typ
 ## 📱 Getting the App
 
 ### Download APK
-[Download omnicalc.apk](https://raw.githubusercontent.com/chinmaya-behera/calculator-app/b5b2a8268afa5b822d59448ad65f62da7072d343/omnicalc.apk) from verified commit `b5b2a82`.
+[Download omnicalc.apk](https://raw.githubusercontent.com/chinmaya-behera/calculator-app/c3e3652fa054335ddd1aea540dc40336f6946f3a/omnicalc.apk) from verified commit `c3e3652`.
 
 For a fresh build, open the repository's **Actions → Android baseline**, select a successful run for the desired commit, and download its `OmniCalc-debug-<commit>` artifact. Extract `app-debug.apk`. The workflow compiles Kotlin, runs unit/Robolectric tests, and builds the APK before uploading it. These are debug builds, not Play Store releases.
 
