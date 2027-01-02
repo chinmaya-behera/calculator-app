@@ -138,27 +138,36 @@ private fun RatioAlgebraTool() {
     StudyChoices(listOf("Ratio", "Percentage", "Proportion"), mode) { mode = it }
     key(mode) {
         when (mode) {
-            "Ratio" -> {
-                val v = algebraFields(listOf("First value", "Second value"), listOf("12", "18")) ?: return@key invalid()
-                val (a, b) = v
-                if (a < 0 || b < 0 || a + b == 0.0) return@key invalid("Use non-negative values, not both zero")
-                if (a == a.toLong().toDouble() && b == b.toLong().toDouble() && a < 1e15 && b < 1e15) {
-                    var x = a.toLong(); var y = b.toLong()
-                    while (y != 0L) { val r = x % y; x = y; y = r }
-                    StudyResult("Simplified ratio", (a.toLong() / x).toString() + " : " + (b.toLong() / x))
-                } else StudyResult("Ratio", number(a) + " : " + number(b), if (b != 0.0) "First / second = " + number(a / b) else "Second value is zero")
-            }
-            "Percentage" -> {
-                val v = algebraFields(listOf("Percentage", "Amount"), listOf("15", "200")) ?: return@key invalid()
-                StudyResult("Percentage of amount", number(v[0] * v[1] / 100))
-            }
-            else -> {
-                val v = algebraFields(listOf("a", "b", "c"), listOf("2", "3", "4")) ?: return@key invalid()
-                if (v[0] == 0.0 || v[1] == 0.0 || v[2] == 0.0) return@key invalid("Use non-zero values for a, b and c")
-                StudyResult("a / b = c / x", "x = " + number(v[1] * v[2] / v[0]), "Cross multiply: ax = bc")
-            }
+            "Ratio" -> RatioContent()
+            "Percentage" -> PercentageContent()
+            else -> ProportionContent()
         }
     }
+}
+
+@Composable
+private fun RatioContent() {
+    val v = algebraFields(listOf("First value", "Second value"), listOf("12", "18")) ?: return invalid()
+    val (a, b) = v
+    if (a < 0 || b < 0 || a + b == 0.0) return invalid("Use non-negative values, not both zero")
+    if (a == a.toLong().toDouble() && b == b.toLong().toDouble() && a < 1e15 && b < 1e15) {
+        var x = a.toLong(); var y = b.toLong()
+        while (y != 0L) { val r = x % y; x = y; y = r }
+        StudyResult("Simplified ratio", (a.toLong() / x).toString() + " : " + (b.toLong() / x))
+    } else StudyResult("Ratio", number(a) + " : " + number(b), if (b != 0.0) "First / second = " + number(a / b) else "Second value is zero")
+}
+
+@Composable
+private fun PercentageContent() {
+    val v = algebraFields(listOf("Percentage", "Amount"), listOf("15", "200")) ?: return invalid()
+    StudyResult("Percentage of amount", number(v[0] * v[1] / 100))
+}
+
+@Composable
+private fun ProportionContent() {
+    val v = algebraFields(listOf("a", "b", "c"), listOf("2", "3", "4")) ?: return invalid()
+    if (v.any { it == 0.0 }) return invalid("Use non-zero values for a, b and c")
+    StudyResult("a / b = c / x", "x = " + number(v[1] * v[2] / v[0]), "Cross multiply: ax = bc")
 }
 
 @Composable
