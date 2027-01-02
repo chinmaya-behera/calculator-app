@@ -50,12 +50,12 @@ An all-in-one Android calculator engineered with clean, subtle tones, modern typ
 ## 📱 Getting the App
 
 ### Download APK
-The root `OmniCalc.apk` is a **legacy October build** and does not contain the latest source changes. Do not use it to verify current features.
+[Download omnicalc.apk](https://github.com/chinmaya-behera/calculator-app/raw/main/omnicalc.apk) directly from the `main` branch.
 
 For a fresh build, open the repository's **Actions → Android baseline**, select a successful run for the desired commit, and download its `OmniCalc-debug-<commit>` artifact. Extract `app-debug.apk`. The workflow compiles Kotlin, runs unit/Robolectric tests, and builds the APK before uploading it. These are debug builds, not Play Store releases.
 
 ### Installation
-1. Transfer the freshly built `app-debug.apk` to your Android device (phone or tablet).
+1. Transfer `omnicalc.apk` to your Android device (phone or tablet).
 2. Tap the file to install (allow *"Install unknown apps"* if prompted).
 3. Open **Omnical App** from your app drawer.
 
@@ -65,20 +65,20 @@ For a fresh build, open the repository's **Actions → Android baseline**, selec
 
 ### Android Debug Bridge (ADB)
 ```bash
-adb install OmniCalc.apk
+adb install omnicalc.apk
 ```
 
 ### Windows (PC)
-- **Windows Subsystem for Android (WSA):** Run `adb install OmniCalc.apk` to install natively.
-- **Android Emulator / BlueStacks / LDPlayer:** Drag and drop `OmniCalc.apk` into the emulator window.
+- **Windows Subsystem for Android (WSA):** Run `adb install omnicalc.apk` to install natively.
+- **Android Emulator / BlueStacks / LDPlayer:** Drag and drop `omnicalc.apk` into the emulator window.
 
 ### macOS (Mac)
-- Drag and drop `OmniCalc.apk` into any virtual device in the **Android Studio Device Manager**.
+- Drag and drop `omnicalc.apk` into any virtual device in the **Android Studio Device Manager**.
 
 ### Linux
 - **Waydroid:**
   ```bash
-  waydroid app install OmniCalc.apk
+  waydroid app install omnicalc.apk
   ```
 - Or run using an Android Studio emulator instance.
 
