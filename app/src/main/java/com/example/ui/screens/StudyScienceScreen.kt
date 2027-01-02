@@ -26,7 +26,7 @@ private enum class StudyTopic(val title: String, val detail: String) {
     NUMBER("Number Tools", "Simplify fractions and find factors and common multiples."),
     ALGEBRA("Algebra", "Solve equations and work with expressions, sequences and matrices."),
     GEOMETRY("Geometry", "Find area, perimeter, surface area and volume of shapes."),
-    STATISTICS("Statistics", "Summarise data with averages, medians and standard deviation."),
+    STATISTICS("Statistics", "Analyse data, draw charts and perform statistical tests."),
     PROBABILITY("Probability", "Count combinations and find the likelihood of events."),
     PHYSICS("Physics", "Calculate speed, acceleration, force and energy."),
     COMPUTING("Computing", "Convert binary, decimal and hexadecimal values. Compare bits."),
@@ -78,7 +78,7 @@ fun StudyScienceScreen() {
                     StudyTopic.NUMBER -> NumberTools()
                     StudyTopic.ALGEBRA -> ExpandedAlgebraTools()
                     StudyTopic.GEOMETRY -> GeometryTools()
-                    StudyTopic.STATISTICS -> StatisticsTools()
+                    StudyTopic.STATISTICS -> ExpandedStatisticsTools()
                     StudyTopic.PROBABILITY -> ProbabilityTools()
                     StudyTopic.PHYSICS -> PhysicsTools()
                     StudyTopic.COMPUTING -> ComputingTools()
@@ -266,20 +266,6 @@ private fun GeometryTools() {
         else -> 0.0 to 0.0
     }
     StudyResult("Area", fmt(area), "${if (shape == "Ellipse") "Approximate perimeter" else "Perimeter"}: ${fmt(perimeter)}")
-}
-
-@Composable
-private fun StatisticsTools() {
-    var input by remember { mutableStateOf("12, 15, 18, 18, 21, 24") }
-    StudyField("Data values, separated by commas", input, numeric = false) { input = it }
-    val data = input.split(',', ' ', '\n', '\t').mapNotNull { it.trim().toDoubleOrNull() }.sorted()
-    if (data.isEmpty()) StudyResult("Summary", "Enter one or more numbers") else {
-        val mean = data.average(); val median = if (data.size % 2 == 1) data[data.size / 2] else (data[data.size / 2 - 1] + data[data.size / 2]) / 2
-        val sd = sqrt(data.sumOf { (it - mean).pow(2) } / data.size)
-        StudyResult("Mean", "%.4f".format(java.util.Locale.US, mean), "${data.size} values")
-        StudyResult("Median", "%.4f".format(java.util.Locale.US, median), "Minimum ${data.first()} • Maximum ${data.last()}")
-        StudyResult("Population standard deviation", "%.4f".format(java.util.Locale.US, sd))
-    }
 }
 
 @Composable
