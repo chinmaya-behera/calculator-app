@@ -70,6 +70,14 @@ android {
   }
 }
 
+val robolectricRepository = providers.environmentVariable("GITHUB_ACTIONS")
+  .filter { it == "true" }
+  .map { "https://maven-central.storage-download.googleapis.com/maven2" }
+  .orNull
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+  robolectricRepository?.let { systemProperty("robolectric.dependency.repo.url", it) }
+}
+
 // Configure the Secrets Gradle Plugin to use .env and .env.example files
 // to match the convention used in Web projects.
 secrets {
