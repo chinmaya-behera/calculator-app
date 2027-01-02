@@ -200,13 +200,32 @@ private val geometryInputs = linkedMapOf(
     "Kite" to ShapeInputs(listOf("Diagonal p", "Diagonal q", "Side a", "Side b"), listOf("6", "8", "5", "5")),
     "Regular polygon" to ShapeInputs(listOf("Number of sides", "Side length"), listOf("6", "5")),
     "Ellipse" to ShapeInputs(listOf("Semi-axis a", "Semi-axis b"), listOf("6", "4")),
-    "Cuboid" to ShapeInputs(listOf("Length", "Width", "Height"), listOf("8", "5", "3"))
+    "Cube" to ShapeInputs(listOf("Side a"), listOf("5")),
+    "Cuboid" to ShapeInputs(listOf("Length", "Width", "Height"), listOf("8", "5", "3")),
+    "Cylinder" to ShapeInputs(listOf("Radius", "Height"), listOf("4", "7")),
+    "Cone" to ShapeInputs(listOf("Radius", "Height"), listOf("3", "4")),
+    "Sphere" to ShapeInputs(listOf("Radius"), listOf("5")),
+    "Hemisphere" to ShapeInputs(listOf("Radius"), listOf("5")),
+    "Square pyramid" to ShapeInputs(listOf("Base side a", "Height"), listOf("6", "4")),
+    "Triangular prism" to ShapeInputs(
+        listOf("Triangle side a", "Base b", "Triangle side c", "Height on b", "Prism length"),
+        listOf("3", "4", "5", "3", "10")
+    )
+)
+
+private val solidShapes = listOf(
+    "Cube", "Cuboid", "Cylinder", "Cone", "Sphere", "Hemisphere", "Square pyramid", "Triangular prism"
 )
 
 @Composable
 private fun GeometryTools() {
     var shape by remember { mutableStateOf("Rectangle") }
-    StudyChoices(geometryInputs.keys.toList(), shape) { shape = it }
+    val dimension = if (shape in solidShapes) "3D shapes" else "2D shapes"
+    StudyChoices(listOf("2D shapes", "3D shapes"), dimension) {
+        shape = if (it == "3D shapes") "Cube" else "Rectangle"
+    }
+    val shapes = if (dimension == "3D shapes") solidShapes else geometryInputs.keys.filterNot { it in solidShapes }
+    StudyChoices(shapes, shape) { shape = it }
     val spec = geometryInputs.getValue(shape)
     val entries = remember(shape) { mutableStateListOf(*spec.defaults.toTypedArray()) }
     spec.labels.forEachIndexed { index, label ->
@@ -224,8 +243,30 @@ private fun GeometryTools() {
     val d = v.getOrElse(3) { 0.0 }
     val e = v.getOrElse(4) { 0.0 }
     fun fmt(number: Double) = "%.4f".format(java.util.Locale.US, number)
-    if (shape == "Cuboid") {
-        StudyResult("Volume", fmt(a * b * c), "Total surface area: ${fmt(2 * (a * b + a * c + b * c))}")
+    if (shape == "Triangular prism" && (a + b <= c || a + c <= b || b + c <= a)) {
+        StudyResult("Geometry", "Triangle sides must satisfy the triangle inequality")
+        return
+    }
+    val solid = when (shape) {
+        "Cube" -> Triple(a.pow(3), 6 * a * a, "")
+        "Cuboid" -> Triple(a * b * c, 2 * (a * b + a * c + b * c), "")
+        "Cylinder" -> Triple(PI * a * a * b, 2 * PI * a * (a + b), "")
+        "Cone" -> {
+            val slant = hypot(a, b)
+            Triple(PI * a * a * b / 3, PI * a * (a + slant), "Slant height: ${fmt(slant)}")
+        }
+        "Sphere" -> Triple(4 * PI * a.pow(3) / 3, 4 * PI * a * a, "")
+        "Hemisphere" -> Triple(2 * PI * a.pow(3) / 3, 3 * PI * a * a, "")
+        "Square pyramid" -> {
+            val slant = hypot(b, a / 2)
+            Triple(a * a * b / 3, a * a + 2 * a * slant, "Slant height: ${fmt(slant)}")
+        }
+        "Triangular prism" -> Triple(b * d * e / 2, b * d + (a + b + c) * e, "")
+        else -> null
+    }
+    if (solid != null) {
+        StudyResult("Volume", fmt(solid.first), "Total surface area: ${fmt(solid.second)}")
+        if (solid.third.isNotEmpty()) Text(solid.third, color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
     if (shape == "Sector" && b > 360 || shape == "Regular polygon" && (a < 3 || a > 10000 || a % 1.0 != 0.0)) {
