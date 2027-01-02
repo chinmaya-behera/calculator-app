@@ -185,20 +185,69 @@ private fun AlgebraTools() {
     }
 }
 
+private data class ShapeInputs(val labels: List<String>, val defaults: List<String>)
+
+private val geometryInputs = linkedMapOf(
+    "Square" to ShapeInputs(listOf("Side"), listOf("5")),
+    "Rectangle" to ShapeInputs(listOf("Length", "Width"), listOf("8", "5")),
+    "Triangle" to ShapeInputs(listOf("Base", "Height", "Side a", "Side c"), listOf("6", "4", "5", "5")),
+    "Circle" to ShapeInputs(listOf("Radius"), listOf("5")),
+    "Semicircle" to ShapeInputs(listOf("Radius"), listOf("5")),
+    "Sector" to ShapeInputs(listOf("Radius", "Angle (degrees)"), listOf("5", "90")),
+    "Parallelogram" to ShapeInputs(listOf("Side a", "Base b", "Height on b"), listOf("4", "6", "3")),
+    "Rhombus" to ShapeInputs(listOf("Diagonal p", "Diagonal q", "Side a"), listOf("6", "8", "5")),
+    "Trapezium" to ShapeInputs(listOf("Parallel side a", "Parallel side b", "Height", "Side c", "Side d"), listOf("4", "10", "4", "5", "5")),
+    "Kite" to ShapeInputs(listOf("Diagonal p", "Diagonal q", "Side a", "Side b"), listOf("6", "8", "5", "5")),
+    "Regular polygon" to ShapeInputs(listOf("Number of sides", "Side length"), listOf("6", "5")),
+    "Ellipse" to ShapeInputs(listOf("Semi-axis a", "Semi-axis b"), listOf("6", "4")),
+    "Cuboid" to ShapeInputs(listOf("Length", "Width", "Height"), listOf("8", "5", "3"))
+)
+
 @Composable
 private fun GeometryTools() {
-    var shape by remember { mutableStateOf("Rectangle") }; var one by remember { mutableStateOf("8") }; var two by remember { mutableStateOf("5") }; var three by remember { mutableStateOf("3") }
-    StudyChoices(listOf("Rectangle", "Circle", "Triangle", "Cuboid"), shape) { shape = it }
-    val labels = when (shape) { "Circle" -> listOf("Radius"); "Cuboid" -> listOf("Length", "Width", "Height"); "Triangle" -> listOf("Base", "Height", "Third side"); else -> listOf("Length", "Width") }
-    val values = listOf(one, two, three); val setters: List<(String) -> Unit> = listOf({ one = it }, { two = it }, { three = it })
-    labels.forEachIndexed { index, label -> StudyField(label, values[index], onValueChange = setters[index]) }
-    val x = one.toDoubleOrNull() ?: 0.0; val y = two.toDoubleOrNull() ?: 0.0; val z = three.toDoubleOrNull() ?: 0.0
-    when (shape) {
-        "Circle" -> StudyResult("Area and circumference", "Area ${"%.4f".format(java.util.Locale.US, PI * x * x)}", "Circumference ${"%.4f".format(java.util.Locale.US, 2 * PI * x)}")
-        "Cuboid" -> StudyResult("Surface area and volume", "Volume ${"%.4f".format(java.util.Locale.US, x * y * z)}", "Surface area ${"%.4f".format(java.util.Locale.US, 2 * (x * y + x * z + y * z))}")
-        "Triangle" -> StudyResult("Area and perimeter", "Area ${"%.4f".format(java.util.Locale.US, x * y / 2)}", "Perimeter ${"%.4f".format(java.util.Locale.US, x + y + z)}")
-        else -> StudyResult("Area and perimeter", "Area ${"%.4f".format(java.util.Locale.US, x * y)}", "Perimeter ${"%.4f".format(java.util.Locale.US, 2 * (x + y))}")
+    var shape by remember { mutableStateOf("Rectangle") }
+    StudyChoices(geometryInputs.keys.toList(), shape) { shape = it }
+    val spec = geometryInputs.getValue(shape)
+    val entries = remember(shape) { mutableStateListOf(*spec.defaults.toTypedArray()) }
+    spec.labels.forEachIndexed { index, label ->
+        StudyField(label, entries[index]) { entries[index] = it }
     }
+    val values = entries.map { it.toDoubleOrNull() }
+    if (values.any { it == null || !it.isFinite() || it <= 0.0 }) {
+        StudyResult("Geometry", "Enter positive values")
+        return
+    }
+    val v = values.map { it!! }
+    val a = v[0]
+    val b = v.getOrElse(1) { 0.0 }
+    val c = v.getOrElse(2) { 0.0 }
+    val d = v.getOrElse(3) { 0.0 }
+    val e = v.getOrElse(4) { 0.0 }
+    fun fmt(number: Double) = "%.4f".format(java.util.Locale.US, number)
+    if (shape == "Cuboid") {
+        StudyResult("Volume", fmt(a * b * c), "Total surface area: ${fmt(2 * (a * b + a * c + b * c))}")
+        return
+    }
+    if (shape == "Sector" && b > 360 || shape == "Regular polygon" && (a < 3 || a > 10000 || a % 1.0 != 0.0)) {
+        StudyResult("Geometry", if (shape == "Sector") "Angle must be at most 360°" else "Enter a whole number of sides from 3 to 10000")
+        return
+    }
+    val (area, perimeter) = when (shape) {
+        "Square" -> a * a to 4 * a
+        "Rectangle" -> a * b to 2 * (a + b)
+        "Triangle" -> a * b / 2 to a + c + d
+        "Circle" -> PI * a * a to 2 * PI * a
+        "Semicircle" -> PI * a * a / 2 to PI * a + 2 * a
+        "Sector" -> b / 360 * PI * a * a to 2 * a + b / 360 * 2 * PI * a
+        "Parallelogram" -> b * c to 2 * (a + b)
+        "Rhombus" -> a * b / 2 to 4 * c
+        "Trapezium" -> (a + b) * c / 2 to a + b + d + e
+        "Kite" -> a * b / 2 to 2 * (c + d)
+        "Regular polygon" -> a * b * b / (4 * tan(PI / a)) to a * b
+        "Ellipse" -> PI * a * b to PI * (3 * (a + b) - sqrt((3 * a + b) * (a + 3 * b)))
+        else -> 0.0 to 0.0
+    }
+    StudyResult("Area", fmt(area), "${if (shape == "Ellipse") "Approximate perimeter" else "Perimeter"}: ${fmt(perimeter)}")
 }
 
 @Composable
