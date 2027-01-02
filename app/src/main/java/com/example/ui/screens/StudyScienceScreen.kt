@@ -1,7 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -18,9 +16,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -29,13 +24,13 @@ import kotlin.math.*
 private enum class StudyTopic(val title: String, val detail: String) {
     EDUCATION("Education", "Calculate grades, GPA and attendance needed to meet a target."),
     NUMBER("Number Tools", "Simplify fractions and find factors and common multiples."),
-    ALGEBRA("Algebra", "Solve linear and quadratic equations for unknown values."),
+    ALGEBRA("Algebra", "Solve equations and work with expressions, sequences and matrices."),
     GEOMETRY("Geometry", "Find area, perimeter, surface area and volume of shapes."),
     STATISTICS("Statistics", "Summarise data with averages, medians and standard deviation."),
     PROBABILITY("Probability", "Count combinations and find the likelihood of events."),
     PHYSICS("Physics", "Calculate speed, acceleration, force and energy."),
     COMPUTING("Computing", "Convert binary, decimal and hexadecimal values. Compare bits."),
-    ADVANCED("Advanced Mathematics", "Work with matrices and complex numbers, and plot functions.")
+    ADVANCED("Advanced Mathematics", "Work with matrices and complex numbers.")
 }
 
 @Composable
@@ -81,7 +76,7 @@ fun StudyScienceScreen() {
                 when (topic!!) {
                     StudyTopic.EDUCATION -> EducationTools()
                     StudyTopic.NUMBER -> NumberTools()
-                    StudyTopic.ALGEBRA -> AlgebraTools()
+                    StudyTopic.ALGEBRA -> ExpandedAlgebraTools()
                     StudyTopic.GEOMETRY -> GeometryTools()
                     StudyTopic.STATISTICS -> StatisticsTools()
                     StudyTopic.PROBABILITY -> ProbabilityTools()
@@ -95,7 +90,7 @@ fun StudyScienceScreen() {
 }
 
 @Composable
-private fun StudyField(label: String, value: String, numeric: Boolean = true, onValueChange: (String) -> Unit) {
+internal fun StudyField(label: String, value: String, numeric: Boolean = true, onValueChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
         onValueChange = { input -> onValueChange(if (numeric) input.filter { it.isDigit() || it == '.' || it == '-' } else input) },
@@ -107,7 +102,7 @@ private fun StudyField(label: String, value: String, numeric: Boolean = true, on
 }
 
 @Composable
-private fun StudyResult(title: String, value: String, note: String = "") {
+internal fun StudyResult(title: String, value: String, note: String = "") {
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(title, style = MaterialTheme.typography.labelLarge)
@@ -118,7 +113,7 @@ private fun StudyResult(title: String, value: String, note: String = "") {
 }
 
 @Composable
-private fun StudyChoices(values: List<String>, selected: String, onSelected: (String) -> Unit) {
+internal fun StudyChoices(values: List<String>, selected: String, onSelected: (String) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
         values.forEach { choice ->
             FilterChip(selected = choice == selected, onClick = { onSelected(choice) }, label = { Text(choice) })
@@ -165,24 +160,6 @@ private fun NumberTools() {
     fun factors(value: Long): String = if (value == 0L || value.absoluteValue > 1_000_000) "Enter a non-zero integer below one million in magnitude" else (1L..value.absoluteValue).filter { value.absoluteValue % it == 0L }.joinToString(", ")
     StudyResult("Greatest common factor", "$g", "Least common multiple: $lcm")
     StudyResult("Factors of ${x}", factors(x)); StudyResult("Factors of ${y}", factors(y))
-}
-
-@Composable
-private fun AlgebraTools() {
-    var mode by remember { mutableStateOf("Linear") }; var a by remember { mutableStateOf("2") }; var b by remember { mutableStateOf("4") }; var c by remember { mutableStateOf("10") }
-    StudyChoices(listOf("Linear", "Quadratic"), mode) { mode = it }
-    if (mode == "Linear") {
-        Text("Solve ax + b = c", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        StudyField("a", a) { a = it }; StudyField("b", b) { b = it }; StudyField("c", c) { c = it }
-        val av = a.toDoubleOrNull() ?: 0.0; val bv = b.toDoubleOrNull() ?: 0.0; val cv = c.toDoubleOrNull() ?: 0.0
-        StudyResult("Solution for x", if (av == 0.0) if (bv == cv) "Any value" else "No solution" else "%.6g".format(java.util.Locale.US, (cv - bv) / av))
-    } else {
-        Text("Solve ax² + bx + c = 0", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        StudyField("a", a) { a = it }; StudyField("b", b) { b = it }; StudyField("c", c) { c = it }
-        val av = a.toDoubleOrNull() ?: 0.0; val bv = b.toDoubleOrNull() ?: 0.0; val cv = c.toDoubleOrNull() ?: 0.0; val disc = bv * bv - 4 * av * cv
-        val roots = when { av == 0.0 -> "a must not be zero"; disc >= 0 -> "${"%.5g".format(java.util.Locale.US, (-bv + sqrt(disc)) / (2 * av))}, ${"%.5g".format(java.util.Locale.US, (-bv - sqrt(disc)) / (2 * av))}"; else -> "${"%.5g".format(java.util.Locale.US, -bv / (2 * av))} ± ${"%.5g".format(java.util.Locale.US, sqrt(-disc) / (2 * av))}i" }
-        StudyResult("Roots", roots, "Discriminant = ${"%.5g".format(java.util.Locale.US, disc)}")
-    }
 }
 
 private data class ShapeInputs(val labels: List<String>, val defaults: List<String>)
@@ -347,11 +324,11 @@ private fun ComputingTools() {
 @Composable
 private fun AdvancedMathTools() {
     var mode by remember { mutableStateOf("Matrices") }
-    StudyChoices(listOf("Matrices", "Complex", "Plot"), mode) { mode = it }
+    StudyChoices(listOf("Matrices", "Complex"), mode) { mode = it }
     when (mode) {
         "Matrices" -> MatrixTool()
         "Complex" -> ComplexTool()
-        else -> FunctionPlotTool()
+        else -> ComplexTool()
     }
 }
 
@@ -381,29 +358,3 @@ private fun ComplexTool() {
 }
 
 private fun formatComplex(real: Double, imaginary: Double) = "${"%.4g".format(java.util.Locale.US, real)} ${if (imaginary < 0) "−" else "+"} ${"%.4g".format(java.util.Locale.US, abs(imaginary))}i"
-
-@Composable
-private fun FunctionPlotTool() {
-    var function by remember { mutableStateOf("x²") }
-    StudyChoices(listOf("x²", "sin(x)", "x"), function) { function = it }
-    val points = (0..200).map { i ->
-        val x = -5.0 + i * 0.05
-        val y = when (function) { "sin(x)" -> sin(x); "x" -> x; else -> x * x }
-        x.toFloat() to y.toFloat()
-    }
-    val axisColor = MaterialTheme.colorScheme.outline
-    val curveColor = MaterialTheme.colorScheme.primary
-    Canvas(Modifier.fillMaxWidth().height(240.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f), RoundedCornerShape(14.dp))) {
-        val xScale = size.width / 10f; val yScale = size.height / if (function == "x²") 26f else 12f
-        val origin = Offset(size.width / 2, size.height / 2)
-        drawLine(axisColor, Offset(0f, origin.y), Offset(size.width, origin.y), strokeWidth = 1f)
-        drawLine(axisColor, Offset(origin.x, 0f), Offset(origin.x, size.height), strokeWidth = 1f)
-        val path = Path()
-        points.forEachIndexed { index, (x, y) ->
-            val point = Offset(origin.x + x * xScale, origin.y - y * yScale)
-            if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
-        }
-        drawPath(path, curveColor, style = Stroke(width = 3f))
-    }
-    StudyResult("Function", "y = $function", "Plot range −5 ≤ x ≤ 5")
-}
