@@ -65,8 +65,12 @@ private fun DataStatistics() {
         }
     }
     StudyChoices(listOf("Values", "Frequencies"), if (frequency) "Frequencies" else "Values") {
-        frequency = it == "Frequencies"
-        text = if (frequency) "12, 1\n15, 1\n18, 2\n21, 1\n24, 1" else "12, 15, 18, 18, 21, 24"
+        val selected = it == "Frequencies"
+        if (selected != frequency) {
+            frequency = selected
+            text = if (frequency) "12, 1\n15, 1\n18, 2\n21, 1\n24, 1" else "12, 15, 18, 18, 21, 24"
+            importMessage = ""
+        }
     }
     Text(if (frequency) "Enter value, frequency on each line." else "Type or paste numbers separated by commas, spaces or new lines.")
     StatsInput(if (frequency) "Value, frequency" else "Data values", text) { text = it }
@@ -124,9 +128,13 @@ private fun RegressionStatistics() {
 private fun StatisticsCharts() {
     var chart by remember { mutableStateOf("Bar") }
     var text by remember { mutableStateOf("4, 7, 5, 9, 6, 8") }
+    val drafts = remember { mutableStateMapOf<String, String>() }
     StudyChoices(listOf("Bar", "Pie", "Line", "Histogram", "Box plot", "Scatter"), chart) {
-        chart = it
-        text = if (it == "Scatter") "1, 2\n2, 4\n3, 5\n4, 8" else "4, 7, 5, 9, 6, 8"
+        if (it != chart) {
+            drafts[chart] = text
+            chart = it
+            text = drafts[it] ?: if (it == "Scatter") "1, 2\n2, 4\n3, 5\n4, 8" else "4, 7, 5, 9, 6, 8"
+        }
     }
     Text(if (chart == "Scatter") "Enter x, y pairs on separate lines." else "Enter numbers separated by commas or spaces.")
     StatsInput("Chart data", text) { text = it }
@@ -155,6 +163,7 @@ private fun StatsPlot(type: String, values: List<Double>, pairs: List<Pair<Doubl
     val span = (hi - lo).takeIf { it > 0 } ?: 1.0
     val sorted = values.sorted()
     val summary = if (type == "Box plot") summarizeStatistics(values) else null
+    val bins = if (type == "Histogram") histogramBins(values) else emptyList()
     Canvas(Modifier.fillMaxWidth().height(220.dp)) {
         val pad = 20.dp.toPx()
         val w = (size.width - 2 * pad).coerceAtLeast(1f)
@@ -196,15 +205,10 @@ private fun StatsPlot(type: String, values: List<Double>, pairs: List<Pair<Doubl
                 pairs.forEach { (x, y) -> drawCircle(primary, 4.dp.toPx(), Offset(pad + w * ((x - minX) / range).toFloat(), py(y))) }
             }
             "Histogram" -> {
-                val minV = sorted.first(); val maxV = sorted.last()
-                val bins = ceil(sqrt(values.size.toDouble())).toInt().coerceIn(1, 30)
-                val range = (maxV - minV).takeIf { it > 0 } ?: 1.0
-                val counts = IntArray(bins)
-                values.forEach { counts[((it - minV) / range * bins).toInt().coerceIn(0, bins - 1)]++ }
-                val highest = counts.maxOrNull()!!.coerceAtLeast(1)
-                counts.forEachIndexed { i, c ->
-                    val barH = h * c / highest
-                    drawRect(primary, Offset(pad + w * i / bins, pad + h - barH), Size((w / bins - 1f).coerceAtLeast(1f), barH))
+                val highest = bins.maxOf { it.count }.coerceAtLeast(1)
+                bins.forEachIndexed { i, bin ->
+                    val barH = h * bin.count / highest
+                    drawRect(primary, Offset(pad + w * i / bins.size, pad + h - barH), Size((w / bins.size - 1f).coerceAtLeast(1f), barH))
                 }
             }
             else -> {
@@ -232,6 +236,11 @@ private fun StatsPlot(type: String, values: List<Double>, pairs: List<Pair<Doubl
     if (type == "Scatter" && pairs.isNotEmpty()) {
         Text("x: " + statNumber(pairs.minOf { it.first }) + " to " + statNumber(pairs.maxOf { it.first }) +
             " · y: " + statNumber(values.minOrNull()!!) + " to " + statNumber(values.maxOrNull()!!))
+    } else if (type == "Histogram") {
+        bins.forEachIndexed { i, bin ->
+            Text("Bin " + (i + 1) + " · " + statNumber(bin.lower) + " to " + statNumber(bin.upper) +
+                " · Frequency " + bin.count + if (i == bins.lastIndex) " (upper inclusive)" else " (upper exclusive)")
+        }
     } else if (type == "Pie") {
         values.take(30).forEachIndexed { index, value ->
             Text("Item " + (index + 1) + " · " + statNumber(value) + " · " + statNumber(100 * value / values.sum()) + "%")
