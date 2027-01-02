@@ -4,6 +4,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.example.ui.screens.ConvertHomeScreen
@@ -45,6 +48,7 @@ class NavigationRegressionTest {
         compose.runOnIdle { assertEquals("scientific", destination) }
         compose.onNodeWithText("Currency").performClick()
         compose.runOnIdle { assertEquals("currency", destination) }
+        compose.onNodeWithTag("convert_list").performScrollToNode(hasText("Number Formatting"))
         compose.onNodeWithText("Number Formatting").performClick()
         compose.runOnIdle { assertEquals("format", destination) }
     }
