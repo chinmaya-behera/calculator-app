@@ -1,206 +1,230 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
+import android.os.SystemClock
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import java.text.SimpleDateFormat
+import com.example.math.*
+import kotlinx.coroutines.delay
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
-import java.util.concurrent.TimeUnit
+import java.util.TimeZone
+import kotlin.math.*
 
-enum class DateTab(val title: String) {
-    AGE("Age"),
-    DIFFERENCE("Date Diff"),
-    ADD_SUB("Add / Subtract")
-}
+private val dateTools = linkedMapOf(
+    "Dates" to listOf("Age", "Date difference", "Add / subtract", "Day finder", "Working days"),
+    "Times" to listOf("Time difference", "Time arithmetic", "Work & pay", "Time zones"),
+    "Extras" to listOf("Time converter", "Countdown", "Leap year", "Stopwatch", "Timer")
+)
 
 @Composable
-fun DateScreen(
-    modifier: Modifier = Modifier
-) {
-    var activeTab by remember { mutableStateOf(DateTab.AGE) }
-    val scrollState = rememberScrollState()
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-    ) {
-        // Tab selector
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                DateTab.values().forEach { tab ->
-                    val isSelected = tab == activeTab
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("date_tab_${tab.name.lowercase()}")
-                            .clickable { activeTab = tab },
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.0f)
-                    ) {
-                        Text(
-                            text = tab.title,
-                            fontSize = 12.sp,
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
-                    }
+fun DateScreen(modifier: Modifier = Modifier) {
+    var category by rememberSaveable { mutableStateOf("Dates") }
+    var tool by rememberSaveable { mutableStateOf("Age") }
+    Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Date & Time", style = MaterialTheme.typography.headlineSmall)
+        StudyChoices(dateTools.keys.toList(), category) {
+            if (it != category) { category = it; tool = dateTools.getValue(it).first() }
+        }
+        StudyChoices(dateTools.getValue(category), tool) { tool = it }
+        key(tool) {
+            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                when (tool) {
+                    "Age" -> AgeTool()
+                    "Date difference" -> DateDifferenceTool()
+                    "Add / subtract" -> DateArithmeticTool()
+                    "Day finder" -> DayFinderTool()
+                    "Working days" -> WorkingDaysTool()
+                    "Time difference" -> TimeDifferenceTool()
+                    "Time arithmetic" -> TimeArithmeticTool()
+                    "Work & pay" -> WorkPayTool()
+                    "Time zones" -> TimeZoneTool()
+                    "Time converter" -> TimeConverterTool()
+                    "Countdown" -> CountdownTool()
+                    "Leap year" -> LeapYearTool()
+                    "Stopwatch" -> StopwatchTool()
+                    "Timer" -> TimerTool()
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .verticalScroll(scrollState),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            when (activeTab) {
-                DateTab.AGE -> AgeCalculatorView()
-                DateTab.DIFFERENCE -> DateDiffCalculatorView()
-                DateTab.ADD_SUB -> DateAddSubtractView()
-            }
-        }
     }
 }
 
 @Composable
-fun AgeCalculatorView() {
-    var birthYear by remember { mutableStateOf("2000") }
-    var birthMonth by remember { mutableStateOf("5") }
-    var birthDay by remember { mutableStateOf("15") }
+private fun DateText(label: String, value: String, onChange: (String) -> Unit) {
+    OutlinedTextField(value, { if (it.length <= 150) onChange(it) }, label = { Text(label) },
+        modifier = Modifier.fillMaxWidth(), singleLine = true)
+}
 
-    val calNow = Calendar.getInstance()
-    val y = birthYear.toIntOrNull() ?: 2000
-    val m = (birthMonth.toIntOrNull() ?: 1).coerceIn(1, 12)
-    val d = (birthDay.toIntOrNull() ?: 1).coerceIn(1, 31)
+@Composable
+private fun CivilInput(label: String, value: String, onChange: (String) -> Unit) {
+    DateText(label + " (YYYY-MM-DD)", value) { onChange(it.take(10)) }
+    TextButton(onClick = { onChange(CivilDate.today().toString()) }) { Text("Set to today") }
+}
 
-    val calBirth = Calendar.getInstance().apply {
-        set(Calendar.YEAR, y)
-        set(Calendar.MONTH, m - 1)
-        set(Calendar.DAY_OF_MONTH, d)
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-    }
-
-    var ageYears = calNow.get(Calendar.YEAR) - calBirth.get(Calendar.YEAR)
-    var ageMonths = calNow.get(Calendar.MONTH) - calBirth.get(Calendar.MONTH)
-    var ageDays = calNow.get(Calendar.DAY_OF_MONTH) - calBirth.get(Calendar.DAY_OF_MONTH)
-
-    if (ageDays < 0) {
-        ageMonths--
-        val prevMonth = Calendar.getInstance().apply {
-            time = calNow.time
-            add(Calendar.MONTH, -1)
-        }
-        ageDays += prevMonth.getActualMaximum(Calendar.DAY_OF_MONTH)
-    }
-    if (ageMonths < 0) {
-        ageYears--
-        ageMonths += 12
-    }
-
-    val totalDays = TimeUnit.MILLISECONDS.toDays(
-        kotlin.math.max(0, calNow.timeInMillis - calBirth.timeInMillis)
+@Composable
+private fun DateAnswer(calculate: () -> Pair<String, String>) {
+    runCatching(calculate).fold(
+        { (value, note) -> StudyResult("Result", value, note) },
+        { StudyResult("Check input", it.message ?: "Enter valid values") }
     )
+}
 
-    // Next Birthday calculation
-    val nextBday = Calendar.getInstance().apply {
-        set(Calendar.YEAR, calNow.get(Calendar.YEAR))
-        set(Calendar.MONTH, m - 1)
-        set(Calendar.DAY_OF_MONTH, d)
-        if (before(calNow)) {
-            add(Calendar.YEAR, 1)
-        }
+private fun spanText(s: DateSpan) = s.years.toString() + " years, " + s.months + " months, " + s.days + " days"
+
+@Composable
+private fun AgeTool() {
+    var birth by rememberSaveable { mutableStateOf("2000-05-15") }
+    CivilInput("Date of birth", birth) { birth = it }
+    DateAnswer {
+        val date = CivilDate.parse(birth); val today = CivilDate.today()
+        require(date <= today) { "Birth date cannot be in the future" }
+        val span = dateSpan(date, today)
+        val birthday = nextBirthday(date, today)
+        spanText(span) to ("Total days lived: " + span.totalDays + "\nNext birthday: " + birthday +
+            " (" + (birthday.epochDay() - today.epochDay()) + " days)")
     }
-    val daysUntilNextBday = TimeUnit.MILLISECONDS.toDays(nextBday.timeInMillis - calNow.timeInMillis)
+    Text("For 29 February births, the next birthday is treated as 28 February in non-leap years.",
+        style = MaterialTheme.typography.bodySmall)
+}
 
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Enter Date of Birth", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+@Composable
+private fun DateDifferenceTool() {
+    var start by rememberSaveable { mutableStateOf("2024-01-01") }
+    var end by rememberSaveable { mutableStateOf(CivilDate.today().toString()) }
+    CivilInput("Start date", start) { start = it }
+    CivilInput("End date", end) { end = it }
+    DateAnswer {
+        val a = CivilDate.parse(start); val b = CivilDate.parse(end)
+        val s = if (a <= b) dateSpan(a, b) else dateSpan(b, a)
+        (s.totalDays.toString() + " days") to (spanText(s) + "\n" + (s.totalDays / 7) +
+            " weeks and " + (s.totalDays % 7) + " days. Absolute difference.")
+    }
+}
 
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
-                value = birthDay,
-                onValueChange = { birthDay = it.filter { c -> c.isDigit() }.take(2) },
-                label = { Text("Day") },
-                singleLine = true,
-                modifier = Modifier.weight(1f).testTag("birth_day_input"),
-                shape = RoundedCornerShape(14.dp)
-            )
-            OutlinedTextField(
-                value = birthMonth,
-                onValueChange = { birthMonth = it.filter { c -> c.isDigit() }.take(2) },
-                label = { Text("Month") },
-                singleLine = true,
-                modifier = Modifier.weight(1f).testTag("birth_month_input"),
-                shape = RoundedCornerShape(14.dp)
-            )
-            OutlinedTextField(
-                value = birthYear,
-                onValueChange = { birthYear = it.filter { c -> c.isDigit() }.take(4) },
-                label = { Text("Year") },
-                singleLine = true,
-                modifier = Modifier.weight(1.5f).testTag("birth_year_input"),
-                shape = RoundedCornerShape(14.dp)
-            )
+@Composable
+private fun DateArithmeticTool() {
+    var date by rememberSaveable { mutableStateOf(CivilDate.today().toString()) }
+    var amount by rememberSaveable { mutableStateOf("90") }
+    var operation by rememberSaveable { mutableStateOf("Add") }
+    var unit by rememberSaveable { mutableStateOf("Days") }
+    CivilInput("Base date", date) { date = it }
+    StudyChoices(listOf("Add", "Subtract"), operation) { operation = it }
+    StudyChoices(listOf("Days", "Weeks", "Months", "Years"), unit) { unit = it }
+    DateText("Amount", amount) { amount = it }
+    DateAnswer {
+        val n = amount.toIntOrNull()?.takeIf { it in 0..100000 } ?: error("Use a whole number from 0 to 100000")
+        val field = when (unit) {
+            "Weeks" -> Calendar.WEEK_OF_YEAR
+            "Months" -> Calendar.MONTH
+            "Years" -> Calendar.YEAR
+            else -> Calendar.DAY_OF_MONTH
         }
+        val result = CivilDate.parse(date).plus(field, if (operation == "Add") n else -n)
+        result.toString() to result.weekdayName()
+    }
+}
 
-        // Summary Card
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-            modifier = Modifier.fillMaxWidth().testTag("age_summary_card")
-        ) {
-            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Exact Age", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(
-                    text = "$ageYears Years, $ageMonths Months, $ageDays Days",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+@Composable
+private fun DayFinderTool() {
+    var date by rememberSaveable { mutableStateOf(CivilDate.today().toString()) }
+    CivilInput("Date", date) { date = it }
+    DateAnswer {
+        val d = CivilDate.parse(date)
+        d.weekdayName() to d.toString()
+    }
+}
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+@Composable
+private fun WorkingDaysTool() {
+    var start by rememberSaveable { mutableStateOf(CivilDate.today().toString()) }
+    var end by rememberSaveable { mutableStateOf(CivilDate.today().plus(Calendar.DAY_OF_MONTH, 30).toString()) }
+    var holidays by rememberSaveable { mutableStateOf("") }
+    CivilInput("Start date", start) { start = it }
+    CivilInput("End date", end) { end = it }
+    DateText("Holidays (YYYY-MM-DD, separated by commas)", holidays) { holidays = it }
+    DateAnswer {
+        val days = holidays.split(',', ';', ' ').filter { it.isNotBlank() }.map { CivilDate.parse(it) }.toSet()
+        val count = workingDays(CivilDate.parse(start), CivilDate.parse(end), days)
+        count.toString() + " working days" to "Includes both dates. Saturdays, Sundays and listed holidays are excluded."
+    }
+}
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column {
-                        Text("Total Lived", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("$totalDays Days", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-                    }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text("Next Birthday", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("In $daysUntilNextBday Days", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.tertiary)
-                    }
+@Composable
+private fun TimeDifferenceTool() {
+    var start by rememberSaveable { mutableStateOf("09:00") }
+    var end by rememberSaveable { mutableStateOf("17:30") }
+    DateText("Start time (HH:mm:ss)", start) { start = it }
+    DateText("End time (HH:mm:ss)", end) { end = it }
+    DateAnswer {
+        val a = parseClock(start); val b = parseClock(end); val diff = clockDifference(a, b)
+        formatDuration(diff) to (if (b < a) "Ends the next day. Duration in hours: " + number(diff / 3600.0)
+            else "Duration in hours: " + number(diff / 3600.0))
+    }
+}
+
+@Composable
+private fun TimeArithmeticTool() {
+    var first by rememberSaveable { mutableStateOf("02:30:00") }
+    var second by rememberSaveable { mutableStateOf("01:15:00") }
+    var op by rememberSaveable { mutableStateOf("Add") }
+    DateText("First duration (hours:mm:ss)", first) { first = it }
+    StudyChoices(listOf("Add", "Subtract"), op) { op = it }
+    DateText("Second duration (hours:mm:ss)", second) { second = it }
+    DateAnswer {
+        val a = parseDuration(first); val b = parseDuration(second)
+        val total = if (op == "Add") a + b else a - b
+        formatDuration(total) to (total.toString() + " seconds")
+    }
+}
+
+@Composable
+private fun WorkPayTool() {
+    var start by rememberSaveable { mutableStateOf("09:00") }
+    var end by rememberSaveable { mutableStateOf("17:30") }
+    var breaks by rememberSaveable { mutableStateOf("30") }
+    var rate by rememberSaveable { mutableStateOf("200") }
+    DateText("Shift start (HH:mm:ss)", start) { start = it }
+    DateText("Shift end (HH:mm:ss)", end) { end = it }
+    DateText("Break minutes", breaks) { breaks = it }
+    DateText("Hourly rate", rate) { rate = it }
+    DateAnswer {
+        val a = parseClock(start); val b = parseClock(end)
+        val pause = breaks.toLongOrNull()?.takeIf { it in 0..1440 } ?: error("Enter valid break minutes")
+        val hourly = rate.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 } ?: error("Enter a valid rate")
+        val seconds = clockDifference(a, b) - pause * 60
+        require(seconds >= 0) { "Break cannot exceed shift length" }
+        ("Pay: " + number(seconds / 3600.0 * hourly)) to
+            ("Paid time: " + formatDuration(seconds) + if (b < a) " (overnight shift)" else "")
+    }
+}
+
+private val cities = listOf(
+    "New Delhi / Kolkata" to "Asia/Kolkata", "London" to "Europe/London", "New York" to "America/New_York",
+    "Los Angeles" to "America/Los_Angeles", "Chicago" to "America/Chicago", "Toronto" to "America/Toronto",
+    "Paris" to "Europe/Paris", "Berlin" to "Europe/Berlin", "Dubai" to "Asia/Dubai",
+    "Singapore" to "Asia/Singapore", "Tokyo" to "Asia/Tokyo", "Hong Kong" to "Asia/Hong_Kong",
+    "Sydney" to "Australia/Sydney", "Auckland" to "Pacific/Auckland", "Johannesburg" to "Africa/Johannesburg",
+    "UTC" to "UTC"
+)
+
+@Composable
+private fun CityPicker(label: String, selected: String, onSelect: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Column {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+        Box {
+            OutlinedButton(onClick = { open = true }) { Text(cities.first { it.second == selected }.first) }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                cities.forEach { (name, id) ->
+                    DropdownMenuItem(text = { Text(name) }, onClick = { onSelect(id); open = false })
                 }
             }
         }
@@ -208,123 +232,116 @@ fun AgeCalculatorView() {
 }
 
 @Composable
-fun DateDiffCalculatorView() {
-    var startDay by remember { mutableStateOf("1") }
-    var startMonth by remember { mutableStateOf("1") }
-    var startYear by remember { mutableStateOf("2024") }
-
-    var endDay by remember { mutableStateOf("31") }
-    var endMonth by remember { mutableStateOf("12") }
-    var endYear by remember { mutableStateOf("2024") }
-
-    val calStart = Calendar.getInstance().apply {
-        set(startYear.toIntOrNull() ?: 2024, (startMonth.toIntOrNull() ?: 1) - 1, startDay.toIntOrNull() ?: 1, 0, 0, 0)
-    }
-    val calEnd = Calendar.getInstance().apply {
-        set(endYear.toIntOrNull() ?: 2024, (endMonth.toIntOrNull() ?: 1) - 1, endDay.toIntOrNull() ?: 1, 0, 0, 0)
-    }
-
-    val diffMs = kotlin.math.abs(calEnd.timeInMillis - calStart.timeInMillis)
-    val diffDays = TimeUnit.MILLISECONDS.toDays(diffMs)
-    val diffWeeks = diffDays / 7
-    val remainingDays = diffDays % 7
-
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Start Date (D / M / Y)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(value = startDay, onValueChange = { startDay = it.take(2) }, label = { Text("Day") }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp))
-            OutlinedTextField(value = startMonth, onValueChange = { startMonth = it.take(2) }, label = { Text("Month") }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp))
-            OutlinedTextField(value = startYear, onValueChange = { startYear = it.take(4) }, label = { Text("Year") }, modifier = Modifier.weight(1.5f), shape = RoundedCornerShape(14.dp))
-        }
-
-        Text("End Date (D / M / Y)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(value = endDay, onValueChange = { endDay = it.take(2) }, label = { Text("Day") }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp))
-            OutlinedTextField(value = endMonth, onValueChange = { endMonth = it.take(2) }, label = { Text("Month") }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp))
-            OutlinedTextField(value = endYear, onValueChange = { endYear = it.take(4) }, label = { Text("Year") }, modifier = Modifier.weight(1.5f), shape = RoundedCornerShape(14.dp))
-        }
-
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-            modifier = Modifier.fillMaxWidth().testTag("date_diff_card")
-        ) {
-            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Difference", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("$diffDays Total Days", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                Text("$diffWeeks Weeks and $remainingDays Days", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-            }
-        }
+private fun TimeZoneTool() {
+    var date by rememberSaveable { mutableStateOf(CivilDate.today().toString()) }
+    var time by rememberSaveable { mutableStateOf("09:00") }
+    var from by rememberSaveable { mutableStateOf("Asia/Kolkata") }
+    var to by rememberSaveable { mutableStateOf("Europe/London") }
+    CityPicker("From city", from) { from = it }
+    CityPicker("To city", to) { to = it }
+    CivilInput("Source date", date) { date = it }
+    DateText("Source time (HH:mm:ss)", time) { time = it }
+    DateAnswer {
+        val instant = zonedInstant(CivilDate.parse(date), parseClock(time), from)
+        formatInZone(instant, to) to ("Source: " + formatInZone(instant, from) +
+            "\nDaylight-saving rules use the selected date. Repeated local times use the standard-time offset.")
     }
 }
 
 @Composable
-fun DateAddSubtractView() {
-    var isAdd by remember { mutableStateOf(true) }
-    var daysCount by remember { mutableStateOf("30") }
-
-    val cal = Calendar.getInstance()
-    val count = daysCount.toIntOrNull() ?: 0
-    val targetCal = Calendar.getInstance().apply {
-        time = cal.time
-        add(Calendar.DAY_OF_YEAR, if (isAdd) count else -count)
+private fun TimeConverterTool() {
+    val units = linkedMapOf("Seconds" to 1.0, "Minutes" to 60.0, "Hours" to 3600.0, "Days" to 86400.0, "Weeks" to 604800.0)
+    var input by rememberSaveable { mutableStateOf("1") }
+    var from by rememberSaveable { mutableStateOf("Hours") }
+    var to by rememberSaveable { mutableStateOf("Minutes") }
+    DateText("Amount", input) { input = it }
+    Text("From"); StudyChoices(units.keys.toList(), from) { from = it }
+    Text("To"); StudyChoices(units.keys.toList(), to) { to = it }
+    DateAnswer {
+        val n = input.toDoubleOrNull()?.takeIf { it.isFinite() } ?: error("Enter a valid amount")
+        val result = n * units.getValue(from) / units.getValue(to)
+        require(result.isFinite()) { "Amount is too large" }
+        number(result) to to
     }
+    Text("Days and weeks use fixed 24-hour days.", style = MaterialTheme.typography.bodySmall)
+}
 
-    val sdf = SimpleDateFormat("EEEE, MMMM d, yyyy", Locale.getDefault())
+@Composable
+private fun LeapYearTool() {
+    var year by rememberSaveable { mutableStateOf(CivilDate.today().year.toString()) }
+    DateText("Year", year) { year = it }
+    DateAnswer {
+        val y = year.toIntOrNull()?.takeIf { it in 1..9999 } ?: error("Enter a year from 1 to 9999")
+        val leap = y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
+        (if (leap) "Leap year" else "Not a leap year") to (if (leap) "366 days" else "365 days")
+    }
+}
 
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = isAdd,
-                onClick = { isAdd = true },
-                label = { Text("Add Days (+)") },
-                modifier = Modifier.weight(1f),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.primary
-                )
-            )
-            FilterChip(
-                selected = !isAdd,
-                onClick = { isAdd = false },
-                label = { Text("Subtract Days (-)") },
-                modifier = Modifier.weight(1f),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.primary
-                )
-            )
+@Composable
+private fun CountdownTool() {
+    var date by rememberSaveable { mutableStateOf(CivilDate.today().plus(Calendar.DAY_OF_MONTH, 7).toString()) }
+    var time by rememberSaveable { mutableStateOf("12:00") }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(1000) } }
+    CivilInput("Deadline date", date) { date = it }
+    DateText("Deadline time (HH:mm:ss, device time)", time) { time = it }
+    DateAnswer {
+        val target = zonedInstant(CivilDate.parse(date), parseClock(time), TimeZone.getDefault().id)
+        val seconds = ((target - now) / 1000).coerceAtLeast(0)
+        (if (target <= now) "Deadline reached" else (seconds / 86400).toString() + " days " +
+            formatDuration(seconds % 86400)) to "Updates while this screen is open."
+    }
+}
+
+@Composable
+private fun StopwatchTool() = ClockTool(timer = false)
+
+@Composable
+private fun TimerTool() = ClockTool(timer = true)
+
+@Composable
+private fun ClockTool(timer: Boolean) {
+    var duration by rememberSaveable { mutableStateOf("00:05:00") }
+    var running by rememberSaveable { mutableStateOf(false) }
+    var elapsed by rememberSaveable { mutableLongStateOf(0L) }
+    var anchor by rememberSaveable { mutableLongStateOf(0L) }
+    val laps = remember { mutableStateListOf<String>() }
+    val durationResult = runCatching { parseDuration(duration) * 1000 }
+    val limit = if (timer) durationResult.getOrNull() ?: 0L else Long.MAX_VALUE
+    LaunchedEffect(running, anchor) {
+        while (running) {
+            elapsed = (SystemClock.elapsedRealtime() - anchor).coerceAtLeast(0).coerceAtMost(limit)
+            if (timer && elapsed >= limit) { running = false; break }
+            delay(50)
         }
-
-        OutlinedTextField(
-            value = daysCount,
-            onValueChange = { daysCount = it.filter { c -> c.isDigit() } },
-            label = { Text("Number of Days") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag("add_sub_days_input"),
-            shape = RoundedCornerShape(14.dp)
-        )
-
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-            modifier = Modifier.fillMaxWidth().testTag("add_sub_result_card")
-        ) {
-            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = if (isAdd) "Date in $count Days" else "Date $count Days Ago",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = sdf.format(targetCal.time),
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+    }
+    if (timer) {
+        OutlinedTextField(duration, { duration = it.take(12); elapsed = 0; laps.clear() },
+            label = { Text("Duration (hours:mm:ss)") }, enabled = !running,
+            singleLine = true, modifier = Modifier.fillMaxWidth())
+        if (durationResult.isFailure) Text("Enter a valid duration.", color = MaterialTheme.colorScheme.error)
+    }
+    val shown = if (timer) (limit - elapsed).coerceAtLeast(0) else elapsed
+    val seconds = if (timer) (shown + 999) / 1000 else shown / 1000
+    StudyResult(if (timer) "Time remaining" else "Elapsed time",
+        formatDuration(seconds) + if (timer) "" else "." + ((shown % 1000) / 10).toString().padStart(2, '0'),
+        if (timer && limit > 0 && elapsed >= limit) "Timer finished" else if (running) "Running" else "Paused")
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(enabled = running || !timer || limit > 0, onClick = {
+            if (running) {
+                elapsed = (SystemClock.elapsedRealtime() - anchor).coerceAtLeast(0).coerceAtMost(limit)
+                running = false
+            } else {
+                if (timer && elapsed >= limit) elapsed = 0
+                anchor = SystemClock.elapsedRealtime() - elapsed
+                running = true
             }
-        }
+        }) { Text(if (running) "Pause" else if (elapsed > 0) "Resume" else "Start") }
+        OutlinedButton(onClick = { running = false; elapsed = 0; laps.clear() }) { Text("Reset") }
+        if (!timer) OutlinedButton(enabled = running, onClick = {
+            if (laps.size < 50) laps.add(formatDuration(elapsed / 1000) + "." + ((elapsed % 1000) / 10).toString().padStart(2, '0'))
+        }) { Text("Lap") }
     }
+    laps.forEachIndexed { index, lap -> Text("Lap " + (index + 1) + " · " + lap) }
+    Text("Runs while this tool is open. No background alarm is scheduled.", style = MaterialTheme.typography.bodySmall)
 }
