@@ -21,10 +21,6 @@ An all-in-one Android calculator engineered with clean, subtle tones, modern typ
   - Interactive currency picker with instant search by country or ISO code.
   - Quick multi-currency overview displaying live conversions across 5 top world currencies simultaneously.
 
-- **Unit Converter (11 Categories)**
-  - Length, Mass/Weight, Temperature, Area, Volume, Speed, Time, Digital Storage, Pressure, Energy, and Power.
-  - Dual-unit conversion card layout with quick swap and formula breakdown.
-
 - **Financial Calculators**
   - **Loan & EMI / Mortgage**: Monthly payment, total interest, total cost, and a visual principal vs. interest breakdown.
   - **Tip & Bill Split**: Custom/preset tip chips, party split (1–50 guests), round-up toggle, and per-person summary.

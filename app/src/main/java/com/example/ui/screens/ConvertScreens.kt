@@ -18,20 +18,14 @@ data class ConvertFeature(val title: String, val description: String, val icon: 
 
 @Composable
 fun ConvertHomeScreen(
-    onBasic: () -> Unit,
-    onScientific: () -> Unit,
     onCurrency: () -> Unit,
-    onDigital: () -> Unit,
     onNumberFormat: () -> Unit
 ) {
     val features = listOf(
-        ConvertFeature("Basic Units", "Length, area, volume, weight and temperature", Icons.Default.Straighten),
-        ConvertFeature("Scientific Units", "Pressure, force, energy and power", Icons.Default.Science),
         ConvertFeature("Currency", "Convert money using the selected exchange rate", Icons.Default.CurrencyExchange),
-        ConvertFeature("Digital Units", "File sizes and data rates, including Mbps to MB/s", Icons.Default.Storage),
         ConvertFeature("Number Formatting", "Switch between lakh/crore and million/billion", Icons.Default.Numbers)
     )
-    val actions = listOf(onBasic, onScientific, onCurrency, onDigital, onNumberFormat)
+    val actions = listOf(onCurrency, onNumberFormat)
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
         contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp),

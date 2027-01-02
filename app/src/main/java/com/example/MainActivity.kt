@@ -27,9 +27,8 @@ import com.example.ui.screens.*
 import com.example.ui.theme.OmniCalcTheme
 import com.example.viewmodel.CalculatorViewModel
 import com.example.viewmodel.CurrencyViewModel
-import com.example.model.UnitCategory
 
-private enum class ConvertDestination { BASIC, SCIENTIFIC, CURRENCY, DIGITAL, NUMBER_FORMAT }
+private enum class ConvertDestination { CURRENCY, NUMBER_FORMAT }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -162,19 +161,12 @@ fun OmniCalcApp(
                     }
                     CalculatorAppMode.CALCULATOR -> ScientificScreen(viewModel = calcViewModel)
                     CalculatorAppMode.CURRENCY -> CurrencyScreen(viewModel = currencyViewModel)
-                    CalculatorAppMode.UNIT -> UnitConverterScreen()
                     CalculatorAppMode.CONVERT -> when (convertDestination) {
                         null -> ConvertHomeScreen(
-                            onBasic = { convertDestination = ConvertDestination.BASIC },
-                            onScientific = { convertDestination = ConvertDestination.SCIENTIFIC },
                             onCurrency = { convertDestination = ConvertDestination.CURRENCY },
-                            onDigital = { convertDestination = ConvertDestination.DIGITAL },
                             onNumberFormat = { convertDestination = ConvertDestination.NUMBER_FORMAT }
                         )
-                        ConvertDestination.BASIC -> UnitConverterScreen()
-                        ConvertDestination.SCIENTIFIC -> UnitConverterScreen(initialCategory = UnitCategory.PRESSURE)
                         ConvertDestination.CURRENCY -> CurrencyScreen(viewModel = currencyViewModel)
-                        ConvertDestination.DIGITAL -> UnitConverterScreen(initialCategory = UnitCategory.DIGITAL)
                         ConvertDestination.NUMBER_FORMAT -> NumberFormattingScreen()
                     }
                     CalculatorAppMode.MONEY -> MoneyHomeScreen()

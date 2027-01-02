@@ -32,7 +32,6 @@ enum class CalculatorAppMode(
     EVERYDAY("Everyday", Icons.Default.Dashboard, "everyday"),
     CALCULATOR("Calculator", Icons.Default.Calculate, "calc"),
     CURRENCY("Currency", Icons.Default.CurrencyExchange, "currency"),
-    UNIT("Units", Icons.Default.Straighten, "unit"),
     CONVERT("Convert", Icons.Default.SwapHoriz, "convert"),
     MONEY("Money", Icons.Default.AccountBalanceWallet, "money"),
     BUSINESS("Business", Icons.Default.BusinessCenter, "business"),

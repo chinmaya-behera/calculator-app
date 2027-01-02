@@ -31,18 +31,15 @@ class NavigationRegressionTest {
         compose.setContent {
             MaterialTheme {
                 ConvertHomeScreen(
-                    onBasic = { destination = "basic" },
-                    onScientific = { destination = "scientific" },
                     onCurrency = { destination = "currency" },
-                    onDigital = { destination = "digital" },
                     onNumberFormat = { destination = "format" }
                 )
             }
         }
-        compose.onNodeWithText("Basic Units").performClick()
-        compose.runOnIdle { assertEquals("basic", destination) }
-        compose.onNodeWithText("Scientific Units").performClick()
-        compose.runOnIdle { assertEquals("scientific", destination) }
+        compose.onNodeWithText("Currency").performClick()
+        compose.runOnIdle { assertEquals("currency", destination) }
+        compose.onNodeWithText("Number Formatting").performClick()
+        compose.runOnIdle { assertEquals("format", destination) }
     }
 
     @Test fun consolidatedMoneyScreenOpensLoanCalculator() {
