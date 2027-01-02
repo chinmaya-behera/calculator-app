@@ -1,4 +1,4 @@
-# OmniCalc - The Everything Calculator
+# Omnical App - The Everything Calculator
 
 An all-in-one Android calculator engineered with clean, subtle tones, modern typography, and a comprehensive mathematical and utility calculation engine built with **Kotlin** and **Jetpack Compose**.
 
@@ -57,7 +57,7 @@ For a fresh build, open the repository's **Actions → Android baseline**, selec
 ### Installation
 1. Transfer the freshly built `app-debug.apk` to your Android device (phone or tablet).
 2. Tap the file to install (allow *"Install unknown apps"* if prompted).
-3. Open **OmniCalc** from your app drawer.
+3. Open **Omnical App** from your app drawer.
 
 ---
 

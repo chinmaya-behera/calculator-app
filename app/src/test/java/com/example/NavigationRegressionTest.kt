@@ -27,7 +27,6 @@ class NavigationRegressionTest {
                     onBasic = { destination = "basic" },
                     onScientific = { destination = "scientific" },
                     onCurrency = { destination = "currency" },
-                    onRegional = { destination = "regional" },
                     onDigital = { destination = "digital" },
                     onNumberFormat = { destination = "format" }
                 )

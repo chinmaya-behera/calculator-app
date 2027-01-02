@@ -29,7 +29,7 @@ import com.example.viewmodel.CalculatorViewModel
 import com.example.viewmodel.CurrencyViewModel
 import com.example.model.UnitCategory
 
-private enum class ConvertDestination { BASIC, SCIENTIFIC, CURRENCY, REGIONAL, DIGITAL, NUMBER_FORMAT }
+private enum class ConvertDestination { BASIC, SCIENTIFIC, CURRENCY, DIGITAL, NUMBER_FORMAT }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -95,7 +95,7 @@ fun OmniCalcApp(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "OmniCalc",
+                            text = "Omnical App",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground
@@ -165,14 +165,12 @@ fun OmniCalcApp(
                             onBasic = { convertDestination = ConvertDestination.BASIC },
                             onScientific = { convertDestination = ConvertDestination.SCIENTIFIC },
                             onCurrency = { convertDestination = ConvertDestination.CURRENCY },
-                            onRegional = { convertDestination = ConvertDestination.REGIONAL },
                             onDigital = { convertDestination = ConvertDestination.DIGITAL },
                             onNumberFormat = { convertDestination = ConvertDestination.NUMBER_FORMAT }
                         )
                         ConvertDestination.BASIC -> UnitConverterScreen()
                         ConvertDestination.SCIENTIFIC -> UnitConverterScreen(initialCategory = UnitCategory.PRESSURE)
                         ConvertDestination.CURRENCY -> CurrencyScreen(viewModel = currencyViewModel)
-                        ConvertDestination.REGIONAL -> RegionalUnitsScreen()
                         ConvertDestination.DIGITAL -> UnitConverterScreen(initialCategory = UnitCategory.DIGITAL)
                         ConvertDestination.NUMBER_FORMAT -> NumberFormattingScreen()
                     }

@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "OmniCalc"
+rootProject.name = "Omnical App"
 
 include(":app")
