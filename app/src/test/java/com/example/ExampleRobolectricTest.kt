@@ -3,6 +3,8 @@ package com.example
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.example.math.ExpressionEvaluator
+import com.example.model.UnitCategory
+import com.example.model.UnitRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -13,6 +15,13 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class ExampleRobolectricTest {
+    @Test
+    fun `test unit conversion length`() {
+        val units = UnitRegistry.categories[UnitCategory.LENGTH]!!
+        val km = units.first { it.id == "km" }
+        val m = units.first { it.id == "m" }
+        assertEquals(1000.0, UnitRegistry.convert(UnitCategory.LENGTH, km, m, 1.0), 0.001)
+    }
 
     @Test
     fun `read string from context`() {
