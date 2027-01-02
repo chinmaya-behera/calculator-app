@@ -75,7 +75,7 @@ fun StudyScienceScreen() {
             Column(Modifier.weight(1f).padding(top = 8.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when (topic!!) {
                     StudyTopic.EDUCATION -> EducationTools()
-                    StudyTopic.NUMBER -> NumberTools()
+                    StudyTopic.NUMBER -> ExpandedNumberTools()
                     StudyTopic.ALGEBRA -> ExpandedAlgebraTools()
                     StudyTopic.GEOMETRY -> GeometryTools()
                     StudyTopic.STATISTICS -> ExpandedStatisticsTools()
@@ -140,26 +140,6 @@ private fun EducationTools() {
         val needed = if (g < 100) ceil(((g / 100 * h - a) / (1 - g / 100)).coerceAtLeast(0.0)) else if (a >= h) 0.0 else Double.POSITIVE_INFINITY
         StudyResult("Classes to attend consecutively", if (needed.isFinite()) "${needed.toInt()}" else "Not reachable", "Current attendance is ${if (h > 0) "%.1f".format(java.util.Locale.US, a / h * 100) else "0.0"}%.")
     }
-}
-
-private fun gcd(a: Long, b: Long): Long {
-    var x = a.absoluteValue; var y = b.absoluteValue
-    while (y != 0L) { val r = x % y; x = y; y = r }
-    return if (x == 0L) 1L else x
-}
-
-@Composable
-private fun NumberTools() {
-    var numerator by remember { mutableStateOf("24") }; var denominator by remember { mutableStateOf("36") }; var number by remember { mutableStateOf("36") }; var other by remember { mutableStateOf("48") }
-    StudyField("Fraction numerator", numerator) { numerator = it }; StudyField("Fraction denominator", denominator) { denominator = it }
-    val n = numerator.toLongOrNull() ?: 0L; val d = denominator.toLongOrNull() ?: 1L; val divisor = gcd(n, d)
-    StudyResult("Simplified fraction", if (d == 0L) "Undefined" else "${n / divisor}/${d / divisor}")
-    StudyField("First integer", number) { number = it }; StudyField("Second integer", other) { other = it }
-    val x = number.toLongOrNull() ?: 0L; val y = other.toLongOrNull() ?: 0L; val g = gcd(x, y)
-    val lcm = if (x == 0L || y == 0L) 0L else runCatching { (x / g) * y }.getOrDefault(0L).absoluteValue
-    fun factors(value: Long): String = if (value == 0L || value.absoluteValue > 1_000_000) "Enter a non-zero integer below one million in magnitude" else (1L..value.absoluteValue).filter { value.absoluteValue % it == 0L }.joinToString(", ")
-    StudyResult("Greatest common factor", "$g", "Least common multiple: $lcm")
-    StudyResult("Factors of ${x}", factors(x)); StudyResult("Factors of ${y}", factors(y))
 }
 
 private data class ShapeInputs(val labels: List<String>, val defaults: List<String>)
